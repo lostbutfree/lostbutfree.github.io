@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Livre d'or · Lost but Free</title>
+<link rel="icon" href="../images/lbf-favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap">
+<link rel="stylesheet" href="carte-vivante.css">
+</head>
+<body class="theme-emeraude">
+
+<div id="monde">
+  <div id="ciel"></div>
+  <div id="plateau">
+    <canvas id="toile"></canvas>
+    <div id="decor"></div>
+    <div id="pings"></div>
+  </div>
+  <canvas id="vie" aria-hidden="true"></canvas>
+  <div id="lumiere" aria-hidden="true"></div>
+  <div id="brume" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+</div>
+
+<div id="cadre" aria-hidden="true">
+  <div class="coin hg"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M4 116 V30 Q4 4 30 4 H116" /><path d="M14 116 V36 Q14 14 36 14 H116" class="fin"/><path d="M4 30 Q24 30 30 4" class="fin"/><circle cx="30" cy="30" r="5"/><path d="M30 22 L33 30 L30 38 L27 30 Z" class="plein"/><path d="M22 30 L30 27 L38 30 L30 33 Z" class="plein"/></svg></div><div class="coin hd"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M4 116 V30 Q4 4 30 4 H116" /><path d="M14 116 V36 Q14 14 36 14 H116" class="fin"/><path d="M4 30 Q24 30 30 4" class="fin"/><circle cx="30" cy="30" r="5"/><path d="M30 22 L33 30 L30 38 L27 30 Z" class="plein"/><path d="M22 30 L30 27 L38 30 L30 33 Z" class="plein"/></svg></div>
+  <div class="coin bg"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M4 116 V30 Q4 4 30 4 H116" /><path d="M14 116 V36 Q14 14 36 14 H116" class="fin"/><path d="M4 30 Q24 30 30 4" class="fin"/><circle cx="30" cy="30" r="5"/><path d="M30 22 L33 30 L30 38 L27 30 Z" class="plein"/><path d="M22 30 L30 27 L38 30 L30 33 Z" class="plein"/></svg></div><div class="coin bd"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M4 116 V30 Q4 4 30 4 H116" /><path d="M14 116 V36 Q14 14 36 14 H116" class="fin"/><path d="M4 30 Q24 30 30 4" class="fin"/><circle cx="30" cy="30" r="5"/><path d="M30 22 L33 30 L30 38 L27 30 Z" class="plein"/><path d="M22 30 L30 27 L38 30 L30 33 Z" class="plein"/></svg></div>
+</div>
+
+<header id="titre">
+  <p class="sur-titre">Lost but Free · livre d'or</p>
+  <h1>Ils sont passés par ici</h1>
+  <p class="sous-titre" id="accroche">Laisse-moi un mot pour la route : je les lis le soir, au bivouac.</p>
+  <p id="horloge"></p>
+  <p id="compteur"></p>
+  <button id="poser" type="button"><span class="icone">✦</span> Poser mon ping</button>
+</header>
+
+<svg id="rose" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="34" class="r-cercle"/>
+  <circle cx="50" cy="50" r="28" class="r-cercle fin"/>
+  <path d="M50 6 L57 50 L50 44 L43 50 Z" class="r-nord"/>
+  <path d="M50 94 L57 50 L50 56 L43 50 Z" class="r-sud"/>
+  <path d="M6 50 L50 43 L44 50 L50 57 Z" class="r-sud"/>
+  <path d="M94 50 L50 43 L56 50 L50 57 Z" class="r-sud"/>
+  <text x="50" y="5" class="r-n">N</text>
+</svg>
+
+<div id="bulle" hidden></div>
+
+<div id="invitation" hidden>
+  <p class="i-titre">Personne n'est encore passé par ici</p>
+  <p>Cette carte se remplit au fil des mots laissés. Le tien peut être le tout premier.</p>
+  <button type="button" id="premier"><span class="icone">✦</span> Poser le premier ping</button>
+</div>
+
+
+<aside id="formulaire" hidden aria-labelledby="f-titre">
+  <button type="button" id="f-fermer" class="f-fermer">×</button>
+  <h2 id="f-titre" data-t="titre"></h2>
+  <form id="f-form" novalidate>
+    <div class="f-bloc">
+      <p class="f-lieu"><span data-t="depuis"></span> <strong id="f-ville-nom">…</strong>
+        <button type="button" id="f-changer" class="f-lien" data-t="changer"></button></p>
+      <div id="f-recherche" class="f-recherche" hidden>
+        <input id="f-ville-saisie" type="text" autocomplete="address-level2" maxlength="80">
+        <button type="button" id="f-chercher" data-t="chercher"></button>
+        <ul id="f-resultats" class="f-resultats"></ul>
+      </div>
+      <p class="f-note" id="f-ville-note" data-t="ville_note"></p>
+    </div>
+    <label class="f-champ"><span data-t="pseudo"></span>
+      <input id="f-pseudo" type="text" maxlength="30" autocomplete="nickname"></label>
+    <label class="f-champ"><span data-t="mot"></span>
+      <textarea id="f-mot" maxlength="280" rows="4"></textarea>
+      <span class="f-compte" id="f-compte">0 / 280</span></label>
+    <label class="f-champ"><span data-t="email"></span>
+      <input id="f-email" type="email" maxlength="120" autocomplete="email"></label>
+    <p class="f-note" data-t="email_note"></p>
+    <label class="f-case" id="f-consent-l" hidden><input type="checkbox" id="f-consent"> <span data-t="consent"></span></label>
+    <div class="f-piege" aria-hidden="true"><label>Site web <input id="f-site" type="text" tabindex="-1" autocomplete="off"></label></div>
+    <p class="f-erreur" id="f-erreur" role="alert"></p>
+    <button type="submit" id="f-envoyer" class="f-envoyer"><span class="icone">✦</span> <span data-t="envoyer"></span></button>
+    <p class="f-note f-mention" data-t="mention"></p>
+    <details class="f-vie"><summary data-t="vie"></summary><p data-t="vie_texte"></p></details>
+  </form>
+</aside>
+
+<div id="jalon" hidden role="status"></div>
+
+<div id="passages" hidden>
+  <span class="p-titre">Derniers passages</span>
+  <button type="button" class="p-msg" id="p-msg"></button>
+</div>
+
+<details id="reglages">
+  <summary>Réglages de la maquette</summary>
+  <label>Ambiance
+    <select id="r-theme">
+      <option value="emeraude">Émeraude (choisie)</option>
+      <option value="crepuscule">Crépuscule</option>
+      <option value="parchemin">Parchemin</option>
+    </select>
+  </label>
+  <label>Saison <small>(suit la date, comme Niamh)</small>
+    <select id="r-saison">
+      <option value="printemps">Printemps</option>
+      <option value="ete">Été</option>
+      <option value="automne">Automne</option>
+      <option value="hiver">Hiver</option>
+    </select>
+  </label>
+  <label>Inclinaison 3D <span id="v-incl"></span>
+    <input id="r-incl" type="range" min="0" max="40" step="1">
+  </label>
+  <label>Messages pour former un groupe <span id="v-seuil"></span>
+    <input id="r-seuil" type="range" min="2" max="6" step="1" value="3">
+  </label>
+  <label class="case"><input id="r-nuages" type="checkbox" checked> Nuages qui passent</label>
+  <label>Date simulée <small>(la phrase d'accueil suit la date)</small>
+    <select id="r-date">
+      <option value="">Aujourd'hui</option>
+      <option value="2027-03-31">Veille du départ</option>
+      <option value="2027-04-01">Jour du départ</option>
+      <option value="2027-05-12">Jour 42 sur la route</option>
+    </select>
+  </label>
+  <label class="case"><input id="r-vide" type="checkbox"> Carte vide (tout premier jour)</label>
+  <div class="boutons">
+    <button id="r-proche" type="button">Simuler un visiteur</button>
+    <button id="r-loin" type="button">Ping lointain</button>
+    <button id="r-reset" type="button">Réinitialiser</button>
+  </div>
+  <div class="boutons">
+    <button id="r-jalon" type="button">Voir la fête d'un jalon (50 mots)</button>
+  </div>
+  <p class="aide">Maquette : messages fictifs, rien n'est envoyé. Sans ?demo, la carte montre les VRAIS mots publiés et le formulaire envoie pour de vrai. Avec ?demo : messages fictifs, rien n'est envoyé. Ensuite le bouton devient « Retrouver mon ping ». ?lang=de (en, it, es) pour voir le formulaire dans une autre langue. « Simuler un visiteur » ajoute un message d'un autre, « Ping lointain » montre la carte qui s'élargit toute seule. Les messages fictifs sont étalés sur une année pour montrer les 4 symboles de saison.</p>
+  <p class="aide">Données réelles : altitudes et fonds marins (tuiles Terrarium : SRTM, ETOPO1, GMTED), fleuves, lacs et noms (Natural Earth, domaine public).</p>
+</details>
+
+<script src="../lib/d3-array.min.js"></script>
+<script src="../lib/d3-geo.min.js"></script>
+<script src="../lib/topojson-client.min.js"></script>
+<script src="carte-vivante.js"></script>
+</body>
+</html>

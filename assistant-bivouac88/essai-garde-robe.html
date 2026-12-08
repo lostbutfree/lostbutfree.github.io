@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Essai : la garde-robe de Niamh</title>
+<style>
+  :root { --fond: #12100e; --carte: #1b1612; --trait: #342a22; --papier: #f2ebd9;
+    --discret: #9c907b; --accent: #e58e26; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond); color: var(--papier);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #scene { position: fixed; inset: 0 320px 0 0; }
+  #scene canvas { display: block; width: 100%; height: 100%; }
+  #panneau { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; overflow-y: auto;
+    background: var(--carte); border-left: 1px solid var(--trait); padding: 14px 16px 24px; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--discret); margin: 18px 0 8px; }
+  p.aide { margin: 0; color: var(--discret); font-size: 12px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select { font: inherit; color: var(--papier); background: #261f19; border: 1px solid var(--trait);
+    border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.actif { background: var(--accent); color: #1b1612; border-color: var(--accent); }
+  select { width: 100%; }
+  label.case { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+  #pieces label.case small { color: var(--discret); margin-left: auto; }
+  details.rayon { border: 1px solid var(--trait); border-radius: 8px; margin: 0 0 6px; background: #211b16; }
+  details.rayon > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: flex; gap: 8px; align-items: baseline; }
+  details.rayon > summary::-webkit-details-marker { display: none; }
+  details.rayon > summary::before { content: '▸'; color: var(--accent); }
+  details.rayon[open] > summary::before { content: '▾'; }
+  details.rayon > summary b { font-weight: 600; white-space: nowrap; }
+  details.rayon > summary .porte { color: var(--discret); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: right; }
+  details.rayon > summary .porte.oui { color: var(--accent); }
+  details.rayon > .contenu { padding: 0 10px 8px; max-height: 40vh; overflow-y: auto; }
+  details.plus > summary { cursor: pointer; color: var(--discret); margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .ligne { display: flex; gap: 6px; } .ligne input { flex: 1; min-width: 0; }
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grille button { text-align: left; padding: 6px 8px; font-size: 13px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grille .mienne { display: flex; } .grille .mienne button:first-child { flex: 1; min-width: 0; border-radius: 6px 0 0 6px; overflow: hidden; text-overflow: ellipsis; }
+  .grille .mienne button.suppr { border-radius: 0 6px 6px 0; border-left: 0; padding: 6px 7px; color: var(--discret); }
+  #mesTenues:empty::before { content: 'Aucune pour l’instant : compose, nomme, puis « Sauvegarder ».'; color: var(--discret); font-size: 12px; grid-column: 1 / -1; }
+  input[type=text] { font: inherit; color: var(--papier); background: #261f19; border: 1px solid var(--trait); border-radius: 6px; padding: 6px 10px; }
+  .nuancier { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 10px 26px; }
+  .nuancier:empty { display: none; }
+  .nuancier input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--trait);
+    border-radius: 6px; background: none; cursor: pointer; }
+  .nuancier button.raz { padding: 2px 8px; }
+  #etat { position: fixed; left: 12px; bottom: 10px; color: var(--discret); font-size: 12px; }
+  @media (max-width: 760px) {
+    #scene { inset: 0 0 45vh 0; }
+    #panneau { top: auto; left: 0; width: auto; height: 45vh; border-left: 0; border-top: 1px solid var(--trait); }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.6.1/lib/three-vrm.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<aside id="panneau">
+  <h1>La garde-robe de Niamh</h1>
+  <h2>Tenues de Niamh</h2>
+  <div class="grille" id="composees"></div>
+  <h2>Tenues d'origine</h2>
+  <div class="grille" id="tenues"></div>
+  <h2>Mes tenues</h2>
+  <div class="grille" id="mesTenues"></div>
+  <h2>Composer par rayon <button id="toutRetirer" style="float:right;margin-top:-6px;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 8px">Tout retirer</button></h2>
+  <div id="pieces"></div>
+  <h2>Ma tenue</h2>
+  <div class="ligne"><input id="nomTenue" type="text" placeholder="Nom (ex. Printemps)"><button id="sauver" title="Ajoute la tenue (pièces + couleurs) à « Mes tenues »">Sauvegarder</button><button id="exporter" title="Télécharge la tenue (pièces + couleurs) pour l'envoyer à Claude">⇩</button></div>
+  <p class="aide" id="poids"></p>
+
+  <details class="plus">
+    <summary>Décor 3D</summary>
+    <div id="decor-3d" style="margin-top:8px"></div>
+    <p class="aide">Les mêmes objets que dans l'Atelier et le studio photo (décor partagé avec le studio).</p>
+  </details>
+
+  <details class="plus">
+    <summary>Plus : visage, animations, réglages</summary>
+    <h2>Expressions du visage</h2>
+    <div class="boutons" id="expressions"></div>
+    <h2>Elle parle</h2>
+    <div class="boutons"><button id="parler">Faire parler 3 s</button><button id="copier">Copier mes couleurs</button></div>
+    <h2>Animation</h2>
+    <select id="animation"></select>
+    <h2>Réglages</h2>
+    <label class="case"><input type="checkbox" id="clignement" checked> Cligne des yeux toute seule</label>
+    <label class="case"><input type="checkbox" id="regard" checked> Suit la souris du regard</label>
+    <label class="case"><input type="checkbox" id="ralenti"> Ralenti (x0,3)</label>
+    <p class="aide">Fais-la tourner à la souris, zoome à la molette. Pastilles de couleur sous chaque pièce portée (↺ = couleurs d'origine).</p>
+  </details>
+</aside>
+<div id="etat">Chargement…</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { installerDecor } from './js/decor3d.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { ajusterCouches } from './js/garde-robe-couches.js';
+import { CLE_COULEURS, CLE_TENUES, enHex, zonesDe, lirePixels, teindre, revenirOrigine } from './js/garde-robe-couleurs.js';
+
+const etat = document.getElementById('etat');
+const conteneur = document.getElementById('scene');
+
+// --- Scène ---
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+conteneur.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#2a2420');
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+camera.position.set(0, 1.3, 3.6);
+const controles = new OrbitControls(camera, renderer.domElement);
+controles.target.set(0, 0.95, 0);
+controles.update();
+window.camera = camera; window.controles = controles; // pratique pour les essais
+
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a3028, 1.6));
+const soleil = new THREE.DirectionalLight(0xffffff, 1.8);
+soleil.position.set(1, 2, 2);
+scene.add(soleil);
+const sol = new THREE.Mesh(new THREE.CircleGeometry(0.7, 48),
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 }));
+sol.rotation.x = -Math.PI / 2;
+scene.add(sol);
+
+// Décor 3D (même catalogue que l'Atelier) : ici 1 unité = 1 m, pieds en 0.
+const chargeurDecor = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+chargeurDecor.setDRACOLoader(draco);
+const decor3d = installerDecor({ scene, loader: chargeurDecor, pxParMetre: () => 1, pieds: () => ({ x: 0, y: 0 }) });
+import('./js/decor-panneau.js').then(({ monterPanneauDecor }) => monterPanneauDecor(document.getElementById('decor-3d'), { nom: 'garde-robe', options: { incline: false } }));
+
+function redimensionner() {
+  const { clientWidth: l, clientHeight: h } = conteneur;
+  renderer.setSize(l, h, false);
+  camera.aspect = l / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', redimensionner);
+redimensionner();
+
+// --- Garde-robe : une base (corps nu en sous-vêtements) + des pièces ---
+// Chaque pièce est un petit .vrm qui ne contient qu'un vêtement et son
+// squelette (découpé par outils/decouper-tenue.py). On recopie à chaque image
+// la pose du corps de base sur le squelette de chaque pièce.
+const DOSSIER = 'Assets/vrm/garde-robe/';
+const NOMS = { tops: 'Haut', onepiece: 'Robe', shoes: 'Chaussures', bottoms: 'Bas', accessory: 'Accessoire' };
+const loader = new GLTFLoader();
+loader.register(parser => new VRMLoaderPlugin(parser));
+const cible = new THREE.Object3D(); // ce qu'elle regarde
+scene.add(cible);
+let vrm = null, humanoide = null, hauteurBassinVrm = 0, reposBassinVrm = new THREE.Vector3();
+let source = null; // animation en cours (voir plus bas)
+const portees = new Map(); // fichier -> { vrm, talon, reposBassin }
+
+etat.textContent = 'Chargement du corps…';
+// Toujours redemander le catalogue au serveur (sinon le navigateur peut
+// garder l'ancien jusqu'à 10 min) ; ?v= force les nouveaux fichiers 3D.
+const catalogue = await (await fetch(DOSSIER + 'garde-robe.json', { cache: 'no-cache' })).json();
+const VERSION = '?v=' + (catalogue.version || 1);
+const gltfBase = await loader.loadAsync(DOSSIER + 'niamh-base.vrm' + VERSION, p => {
+  if (p.total) etat.textContent = `Chargement du corps… ${Math.round(p.loaded / p.total * 100)} %`;
+});
+vrm = window.vrm = gltfBase.userData.vrm;
+VRMUtils.removeUnnecessaryVertices(gltfBase.scene);
+VRMUtils.combineSkeletons(gltfBase.scene);
+vrm.scene.traverse(o => { o.frustumCulled = false; });
+vrm.lookAt.target = cible;
+humanoide = vrm.humanoid;
+hauteurBassinVrm = humanoide.normalizedRestPose.hips.position[1];
+reposBassinVrm.fromArray(humanoide.normalizedRestPose.hips.position);
+scene.add(vrm.scene);
+
+async function mettre(piece) {
+  etat.textContent = `On enfile : ${piece.libelle}…`;
+  const g = await loader.loadAsync(DOSSIER + piece.fichier + VERSION);
+  const p = g.userData.vrm;
+  // décochée pendant le téléchargement (changement de tenue rapide) : on jette
+  if (!toutesPieces.get(piece.fichier)?.c.checked || portees.has(piece.fichier)) { etat.textContent = ''; return; }
+  VRMUtils.combineSkeletons(g.scene);
+  p.scene.traverse(o => { o.frustumCulled = false; });
+  scene.add(p.scene);
+  portees.set(piece.fichier, {
+    vrm: p, talon: piece.talon || 0, talonExport: piece.talonExport || 0, chaussures: (piece.type === 'shoes' && !(catalogue.pieds_visibles || []).includes(piece.fichier)) || (catalogue.couvre_pieds || []).includes(piece.fichier),
+    reposBassin: new THREE.Vector3().fromArray(p.humanoid.normalizedRestPose.hips.position),
+    couche: piece.couche ?? 1,
+  });
+  reajuster();
+  preparerCouleurs(piece, p.scene);
+  etat.textContent = '';
+}
+
+// --- Couleurs : un nuancier par zone de chaque vêtement ---
+// (repeinture des textures : js/garde-robe-couleurs.js, partagé avec le site)
+const mesCouleurs = JSON.parse(localStorage.getItem(CLE_COULEURS) || '{}');
+
+function preparerCouleurs(piece, racine) {
+  const zones = zonesDe(racine);
+  const boite = piece.nuancier;
+  if (!boite) return;
+  boite.innerHTML = '';
+  const choix = mesCouleurs[piece.fichier] || {};
+  zones.forEach((zone, i) => {
+    const entree = document.createElement('input');
+    entree.type = 'color';
+    entree.title = zones.length > 1 ? `Zone ${i + 1}` : 'Couleur';
+    const base = enHex((zone.px = lirePixels(zone.texture)).principale);
+    entree.value = choix[i] || base;
+    // couleurs secondaires d'une tenue composée (« 3/#498b5b ») : gardées
+    const autres = () => Object.entries(mesCouleurs[piece.fichier] || {}).filter(([k]) => k.startsWith(i + '/')).map(([k, v]) => [k.slice(k.indexOf('/') + 1), v]);
+    if (choix[i] || autres().length) teindre(zone, choix[i] || null, autres());
+    let attente = 0;
+    entree.oninput = () => {
+      cancelAnimationFrame(attente);
+      attente = requestAnimationFrame(() => {
+        teindre(zone, entree.value, autres());
+        (mesCouleurs[piece.fichier] ||= {})[i] = entree.value;
+        localStorage.setItem(CLE_COULEURS, JSON.stringify(mesCouleurs));
+      });
+    };
+    entree.dataset.base = base;
+    zone.entree = entree;
+    boite.appendChild(entree);
+  });
+  const raz = document.createElement('button');
+  raz.className = 'raz';
+  raz.textContent = '↺';
+  raz.title = "Couleurs d'origine";
+  raz.onclick = e => {
+    e.preventDefault();
+    for (const z of zones) { revenirOrigine(z); z.entree.value = z.entree.dataset.base; }
+    delete mesCouleurs[piece.fichier];
+    localStorage.setItem(CLE_COULEURS, JSON.stringify(mesCouleurs));
+  };
+  boite.appendChild(raz);
+}
+// Vêtements les uns sur les autres : voir js/garde-robe-couches.js
+function reajuster() {
+  ajusterCouches([...portees.values()].map(p => ({ racine: p.vrm.scene, couche: p.couche, talonExport: p.talonExport })));
+  // sous une combinaison qui couvre le pied, les pieds des sandales sont cachés
+  const couvert = [...portees.keys()].some(f => (catalogue.couvre_pieds || []).includes(f));
+  for (const p of portees.values()) p.vrm.scene.traverse(o => { if (o.isMesh && /Pieds_SKIN/.test([].concat(o.material)[0]?.name)) o.visible = !couvert; });
+}
+
+function enlever(piece) {
+  const p = portees.get(piece.fichier);
+  if (!p) return;
+  scene.remove(p.vrm.scene);
+  VRMUtils.deepDispose(p.vrm.scene);
+  portees.delete(piece.fichier);
+  reajuster();
+  if (piece.nuancier) piece.nuancier.innerHTML = '';
+}
+
+// Pose du corps -> pièces (avant leur propre update : physique des tissus)
+const decalageBassin = new THREE.Vector3();
+function habiller(dt) {
+  let talon = 0;
+  for (const p of portees.values()) talon = Math.max(talon, p.talon);
+  vrm.scene.position.y = talon; // talons : VRoid remonte le corps d'autant
+  // Pieds nus rentrés dans les chaussures (sinon les orteils traversent)
+  const chausse = [...portees.values()].some(p => p.chaussures);
+  for (const cote of ['leftFoot', 'rightFoot']) {
+    humanoide.getRawBoneNode(cote)?.scale.setScalar(chausse ? 0.3 : 1);
+  }
+  decalageBassin.copy(humanoide.getNormalizedBoneNode('hips').position).sub(reposBassinVrm);
+  for (const p of portees.values()) {
+    for (const nom of Object.keys(p.vrm.humanoid.humanBones)) {
+      const os = humanoide.getNormalizedBoneNode(nom);
+      const osPiece = p.vrm.humanoid.getNormalizedBoneNode(nom);
+      if (os && osPiece) osPiece.quaternion.copy(os.quaternion);
+    }
+    p.vrm.humanoid.getNormalizedBoneNode('hips').position.copy(p.reposBassin).add(decalageBassin);
+    // pièce exportée avec un corps remonté par d'autres talons : on la recale
+    p.vrm.scene.position.y = talon - p.talonExport;
+    p.vrm.update(dt);
+  }
+}
+
+const zonePieces = document.getElementById('pieces');
+const zoneTenues = document.getElementById('tenues');
+const tenues = [];
+const toutesPieces = new Map(); // fichier -> { piece, case, tenue }
+for (const [i, tenue] of catalogue.tenues.entries()) {
+  const infos = await (await fetch(DOSSIER + tenue.fichier, { cache: 'no-cache' })).json();
+  const cases = [];
+  let ko = 0;
+  for (const piece of infos.pieces) {
+    piece.libelle = (tenue.libelles && tenue.libelles[piece.fichier]) || NOMS[piece.type] || piece.type;
+    piece.couche = (tenue.couches && tenue.couches[piece.fichier]) ?? 1;
+    // hauteur dont VRoid avait remonté le corps pour cette tenue (talons)
+    piece.talonExport = infos.talon || 0;
+    const l = document.createElement('label');
+    l.className = 'case';
+    l.innerHTML = `<input type="checkbox"> <span></span> <small></small>`;
+    l.querySelector('span').textContent = piece.libelle;
+    l.querySelector('small').textContent = tenue.nom.replace(/\s*\(.*\)$/, '');
+    l.title = `${tenue.nom} · ${piece.ko} Ko`;
+    piece.nuancier = document.createElement('div');
+    piece.nuancier.className = 'nuancier';
+    const c = l.querySelector('input');
+    c.onchange = () => {
+      (c.checked ? mettre(piece) : enlever(piece));
+      // sandale + ses brides (garde-robe.json « paires ») : toujours ensemble
+      const avec = toutesPieces.get((catalogue.paires || {})[piece.fichier]);
+      if (avec && avec.c.checked !== c.checked) { avec.c.checked = c.checked; (c.checked ? mettre(avec.piece) : enlever(avec.piece)); }
+      majPoids();
+    };
+    piece.etiquette = l;
+    cases.push([c, piece]);
+    toutesPieces.set(piece.fichier, { piece, c, tenue });
+    ko += piece.ko;
+  }
+  tenues.push({ cases, ko });
+  const bt = document.createElement('button');
+  bt.textContent = tenue.nom.replace(/\s*\(.*\)$/, '');
+  bt.title = tenue.nom;
+  bt.onclick = () => { marquer(bt); porterTenue(i); };
+  zoneTenues.appendChild(bt);
+}
+// Tenues composées (garde-robe.json « composees ») : pièces de plusieurs
+// tenues + couleurs, celles que le site met selon les saisons et les fêtes
+const saisonsDe = nom => Object.entries(catalogue.par_saison || {}).filter(([, v]) => v === nom).map(([k]) => k);
+for (const t of catalogue.composees || []) {
+  const bt = document.createElement('button');
+  bt.textContent = t.nom;
+  const saisons = saisonsDe(t.nom);
+  bt.title = t.nom + (saisons.length ? ' · portée en : ' + saisons.join(', ') : '');
+  bt.onclick = () => { marquer(bt); document.getElementById('nomTenue').value = t.nom; porterListe(t.pieces, t.couleurs || {}); };
+  document.getElementById('composees').appendChild(bt);
+}
+// Rangement par sorte de vêtement (garde-robe.json « categories ») ; ce qui
+// n'y figure pas va dans « Autres ».
+const rangees = new Set();
+const rayons = [];
+const categories = Object.entries(catalogue.categories || {});
+categories.push(['Autres', [...toutesPieces.keys()].filter(f => !Object.values(catalogue.categories || {}).flat().includes(f))]);
+for (const [nom, fichiers] of categories) {
+  // la 2e pièce d'une paire suit la 1re : pas de case à part
+  const suiveuses = Object.values(catalogue.paires || {});
+  for (const f of suiveuses) rangees.add(f);
+  const presents = fichiers.filter(f => toutesPieces.has(f) && !rangees.has(f));
+  if (!presents.length) continue;
+  const bloc = document.createElement('details');
+  bloc.className = 'rayon';
+  bloc.innerHTML = '<summary><b></b><span class="porte"></span></summary><div class="contenu"></div>';
+  bloc.querySelector('b').textContent = nom;
+  const contenu = bloc.querySelector('.contenu');
+  // un seul rayon ouvert à la fois : pas besoin de faire défiler
+  bloc.addEventListener('toggle', () => {
+    if (bloc.open) zonePieces.querySelectorAll('details.rayon').forEach(d => { if (d !== bloc) d.open = false; });
+  });
+  rayons.push({ bloc, fichiers: presents });
+  for (const f of presents) {
+    const { piece } = toutesPieces.get(f);
+    contenu.appendChild(piece.etiquette);
+    contenu.appendChild(piece.nuancier);
+    rangees.add(f);
+  }
+  zonePieces.appendChild(bloc);
+}
+// Le menu habille d'un coup avec une tenue complète ; ensuite chaque pièce
+// de n'importe quelle tenue peut être ajoutée ou enlevée (mélange libre).
+function majPoids() {
+  // résumé de chaque rayon : ce qui est porté, lisible sans l'ouvrir
+  for (const { bloc, fichiers } of rayons) {
+    const portes = fichiers.map(f => toutesPieces.get(f)).filter(x => x.c.checked).map(x => x.piece.libelle);
+    const zone = bloc.querySelector('.porte');
+    zone.textContent = portes.length ? portes.join(', ') : 'rien';
+    zone.classList.toggle('oui', portes.length > 0);
+    zone.title = zone.textContent;
+  }
+  let ko = 0;
+  for (const t of tenues) for (const [c, piece] of t.cases) if (c.checked) ko += piece.ko;
+  document.getElementById('poids').textContent =
+    `Vêtements portés : ${ko} Ko (corps ≈ 2,7 Mo, chargé une fois).`;
+}
+function marquer(bouton) {
+  document.querySelectorAll('#tenues button, #mesTenues button, #composees button').forEach(b => b.classList.toggle('actif', b === bouton));
+}
+function toutRetirer() {
+  for (const { piece, c } of toutesPieces.values()) if (c.checked) { c.checked = false; enlever(piece); }
+  majPoids();
+}
+// Habille avec une liste de pièces ; couleurs = celles de la tenue sauvegardée
+// (absentes = couleurs d'origine), ou undefined pour garder les réglages.
+async function porterListe(fichiers, couleurs) {
+  toutRetirer();
+  const paires = Object.entries(catalogue.paires || {});
+  const liste = [...new Set(fichiers.flatMap(f => [f, ...paires.filter(p => p.includes(f)).flat()]))].filter(f => toutesPieces.has(f));
+  if (couleurs) {
+    for (const f of liste) { if (couleurs[f]) mesCouleurs[f] = couleurs[f]; else delete mesCouleurs[f]; }
+    localStorage.setItem(CLE_COULEURS, JSON.stringify(mesCouleurs));
+  }
+  for (const f of liste) toutesPieces.get(f).c.checked = true;
+  majPoids();
+  for (const f of liste) await mettre(toutesPieces.get(f).piece);
+}
+async function porterTenue(i) {
+  await porterListe(tenues[i].cases.map(([, piece]) => piece.fichier));
+}
+document.getElementById('toutRetirer').onclick = () => { marquer(null); toutRetirer(); };
+
+// --- Mes tenues : sauvegardées dans ce navigateur, un clic pour les remettre ---
+let mesTenues = JSON.parse(localStorage.getItem(CLE_TENUES) || '[]');
+const zoneMiennes = document.getElementById('mesTenues');
+function tenueActuelle() {
+  const nom = document.getElementById('nomTenue').value.trim() || 'Ma tenue';
+  const pieces = [...toutesPieces.values()].filter(x => x.c.checked).map(x => x.piece.fichier);
+  const couleurs = Object.fromEntries(pieces.filter(f => mesCouleurs[f]).map(f => [f, mesCouleurs[f]]));
+  return { nom, pieces, couleurs, cree_le: new Date().toISOString() };
+}
+function afficherMiennes() {
+  zoneMiennes.innerHTML = '';
+  mesTenues.forEach((t, k) => {
+    const bloc = document.createElement('div');
+    bloc.className = 'mienne';
+    const b = document.createElement('button');
+    b.textContent = t.nom; b.title = t.nom;
+    b.onclick = () => { marquer(b); document.getElementById('nomTenue').value = t.nom; porterListe(t.pieces, t.couleurs || {}); };
+    const x = document.createElement('button');
+    x.className = 'suppr'; x.textContent = '×'; x.title = 'Supprimer cette tenue';
+    x.onclick = () => {
+      if (!confirm(`Supprimer « ${t.nom} » ?`)) return;
+      mesTenues.splice(k, 1);
+      localStorage.setItem(CLE_TENUES, JSON.stringify(mesTenues));
+      afficherMiennes();
+    };
+    bloc.append(b, x);
+    zoneMiennes.appendChild(bloc);
+  });
+}
+document.getElementById('sauver').onclick = e => {
+  const t = tenueActuelle();
+  if (!t.pieces.length) return;
+  const k = mesTenues.findIndex(x => x.nom === t.nom);
+  if (k >= 0) mesTenues[k] = t; else mesTenues.push(t);
+  localStorage.setItem(CLE_TENUES, JSON.stringify(mesTenues));
+  afficherMiennes();
+  e.target.textContent = 'Sauvée ✓';
+  setTimeout(() => { e.target.textContent = 'Sauvegarder'; }, 1500);
+};
+afficherMiennes();
+document.getElementById('exporter').onclick = () => {
+  const donnees = tenueActuelle();
+  const nom = donnees.nom;
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' }));
+  lien.download = 'tenue-niamh-' + nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+};
+document.getElementById('copier').onclick = async e => {
+  const texte = 'Couleurs garde-robe : ' + JSON.stringify(mesCouleurs);
+  try { await navigator.clipboard.writeText(texte); e.target.textContent = 'Copié ! Colle-le dans le fil'; }
+  catch { prompt('Copie ce texte et colle-le dans le fil :', texte); }
+  setTimeout(() => { e.target.textContent = 'Copier mes couleurs'; }, 2500);
+};
+const tenueDemandee = Math.min(Number(new URLSearchParams(location.search).get('tenue')) || 0, tenues.length - 1);
+marquer(zoneTenues.children[tenueDemandee]);
+await porterTenue(tenueDemandee);
+
+// --- Regard ---
+const souris = new THREE.Vector2(0, 0);
+renderer.domElement.addEventListener('pointermove', e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  souris.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1));
+});
+
+// --- Expressions ---
+const EXPRESSIONS = [
+  ['neutral', 'Neutre'], ['happy', 'Joie'], ['angry', 'Colère'], ['sad', 'Tristesse'],
+  ['relaxed', 'Calme'], ['surprised', 'Surprise'],
+];
+const poids = Object.fromEntries(EXPRESSIONS.map(([n]) => [n, 0]));
+let expressionVoulue = 'neutral';
+const zoneExpr = document.getElementById('expressions');
+for (const [nom, libelle] of EXPRESSIONS) {
+  const b = document.createElement('button');
+  b.textContent = libelle;
+  b.dataset.nom = nom;
+  b.onclick = () => {
+    expressionVoulue = nom;
+    zoneExpr.querySelectorAll('button').forEach(x => x.classList.toggle('actif', x === b));
+  };
+  if (nom === 'neutral') b.classList.add('actif');
+  zoneExpr.appendChild(b);
+}
+
+// Clignement automatique
+let prochainClin = 2, clin = -1;
+// Parole : formes de bouche au hasard
+let parleJusqua = 0, voyelle = null, prochaineVoyelle = 0;
+const VOYELLES = ['aa', 'ih', 'ou', 'ee', 'oh'];
+const bouche = Object.fromEntries(VOYELLES.map(v => [v, 0]));
+document.getElementById('parler').onclick = () => { parleJusqua = horloge.elapsedTime + 3; };
+
+// --- Animations : celles de l'ancienne Niamh, reportées sur le nouveau squelette ---
+// Les fichiers d'animation contiennent le squelette Mixamo complet (pose de
+// repos en T). Le squelette « normalisé » d'un VRM est aussi en T, avec des
+// os sans rotation au repos : on recopie donc, os par os, de combien chaque
+// os Mixamo a tourné par rapport à son repos (dans le repère du monde).
+const CORRESPONDANCE = {
+  Hips: 'hips', Spine: 'spine', Spine1: 'chest', Spine2: 'upperChest', Neck: 'neck', Head: 'head',
+  LeftShoulder: 'leftShoulder', LeftArm: 'leftUpperArm', LeftForeArm: 'leftLowerArm', LeftHand: 'leftHand',
+  RightShoulder: 'rightShoulder', RightArm: 'rightUpperArm', RightForeArm: 'rightLowerArm', RightHand: 'rightHand',
+  LeftUpLeg: 'leftUpperLeg', LeftLeg: 'leftLowerLeg', LeftFoot: 'leftFoot', LeftToeBase: 'leftToes',
+  RightUpLeg: 'rightUpperLeg', RightLeg: 'rightLowerLeg', RightFoot: 'rightFoot', RightToeBase: 'rightToes',
+};
+for (const cote of ['Left', 'Right']) {
+  const c = cote.toLowerCase();
+  CORRESPONDANCE[`${cote}HandThumb1`] = `${c}ThumbMetacarpal`;
+  CORRESPONDANCE[`${cote}HandThumb2`] = `${c}ThumbProximal`;
+  CORRESPONDANCE[`${cote}HandThumb3`] = `${c}ThumbDistal`;
+  for (const [mx, vr] of [['Index', 'Index'], ['Middle', 'Middle'], ['Ring', 'Ring'], ['Pinky', 'Little']]) {
+    CORRESPONDANCE[`${cote}Hand${mx}1`] = `${c}${vr}Proximal`;
+    CORRESPONDANCE[`${cote}Hand${mx}2`] = `${c}${vr}Intermediate`;
+    CORRESPONDANCE[`${cote}Hand${mx}3`] = `${c}${vr}Distal`;
+  }
+}
+
+
+const q = new THREE.Quaternion(), qParent = new THREE.Quaternion();
+const mondeVrm = new Map(); // nom VRM -> rotation monde « relative au repos »
+
+async function choisirAnimation(entree) {
+  etat.textContent = `Animation : ${entree.nom}…`;
+  const anim = await loader.loadAsync(`Assets/animations/${entree.fichier}`);
+  const racine = anim.scene;
+  racine.updateMatrixWorld(true);
+  const os = [];
+  racine.traverse(n => {
+    const court = n.name.replace(/^mixamorig:?/, '');
+    const nomVrm = CORRESPONDANCE[court];
+    if (!nomVrm) return;
+    os.push({
+      noeud: n, nomVrm,
+      reposInverse: n.getWorldQuaternion(new THREE.Quaternion()).invert(),
+    });
+  });
+  // Parent humanoïde le plus proche de chaque os (dans l'arbre Mixamo)
+  const parNoeud = new Map(os.map(o => [o.noeud, o]));
+  for (const o of os) {
+    let p = o.noeud.parent;
+    while (p && !parNoeud.has(p)) p = p.parent;
+    o.parent = p ? parNoeud.get(p).nomVrm : null;
+  }
+  const bassin = os.find(o => o.nomVrm === 'hips').noeud;
+  const reposBassin = bassin.getWorldPosition(new THREE.Vector3());
+  const mixer = new THREE.AnimationMixer(racine);
+  const action = mixer.clipAction(anim.animations[0]);
+  action.play();
+  source = {
+    nom: entree.nom, racine, mixer, os, bassin, reposBassin,
+    echelle: hauteurBassinVrm / reposBassin.y,
+  };
+  etat.textContent = `Animation : ${entree.nom}`;
+}
+
+
+function reporterAnimation() {
+  if (!source) return;
+  source.racine.updateMatrixWorld(true);
+  mondeVrm.clear();
+  for (const o of source.os) { // ordre de parcours = parents d'abord
+    const delta = o.noeud.getWorldQuaternion(q).multiply(o.reposInverse).clone();
+    mondeVrm.set(o.nomVrm, delta);
+    const local = o.parent ? qParent.copy(mondeVrm.get(o.parent)).invert().multiply(delta) : delta;
+    humanoide.getNormalizedBoneNode(o.nomVrm)?.quaternion.copy(local);
+  }
+  const p = source.bassin.getWorldPosition(new THREE.Vector3()).sub(source.reposBassin).multiplyScalar(source.echelle);
+  humanoide.getNormalizedBoneNode('hips').position.copy(reposBassinVrm).add(p);
+}
+
+const liste = await (await fetch('Assets/animations/animations.json')).json();
+const choix = document.getElementById('animation');
+for (const e of liste) {
+  const o = document.createElement('option');
+  o.value = e.fichier; o.textContent = e.nom;
+  choix.appendChild(o);
+}
+choix.value = 'Standing.glb';
+choix.onchange = () => choisirAnimation(liste.find(e => e.fichier === choix.value));
+await choisirAnimation(liste.find(e => e.fichier === 'Standing.glb'));
+
+// --- Boucle ---
+const horloge = new THREE.Clock();
+const caseClin = document.getElementById('clignement');
+const caseRegard = document.getElementById('regard');
+const caseRalenti = document.getElementById('ralenti');
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(horloge.getDelta(), 0.1) * (caseRalenti.checked ? 0.3 : 1);
+  decor3d.animer(dt);
+  const t = horloge.elapsedTime;
+
+  source?.mixer.update(dt);
+  reporterAnimation();
+
+  // Expressions : fondu doux vers celle choisie
+  for (const [nom] of EXPRESSIONS) {
+    const but = nom === expressionVoulue ? 1 : 0;
+    poids[nom] += (but - poids[nom]) * Math.min(1, dt * 8);
+    vrm.expressionManager.setValue(nom, poids[nom]);
+  }
+
+  // Clignement
+  let fermeture = 0;
+  if (caseClin.checked) {
+    if (clin < 0 && t > prochainClin) clin = 0;
+    if (clin >= 0) {
+      clin += dt;
+      fermeture = Math.sin(Math.min(clin / 0.18, 1) * Math.PI);
+      if (clin > 0.18) { clin = -1; prochainClin = t + 2 + Math.random() * 3; }
+    }
+  }
+  // La joie ferme déjà un peu les yeux : on cligne moins fort
+  vrm.expressionManager.setValue('blink', fermeture * (1 - poids.happy * 0.7));
+
+  // Parole
+  if (t < parleJusqua && t > prochaineVoyelle) {
+    voyelle = Math.random() < 0.15 ? null : VOYELLES[Math.floor(Math.random() * VOYELLES.length)];
+    prochaineVoyelle = t + 0.08 + Math.random() * 0.1;
+  }
+  if (t >= parleJusqua) voyelle = null;
+  for (const v of VOYELLES) {
+    bouche[v] += ((v === voyelle ? 0.8 : 0) - bouche[v]) * Math.min(1, dt * 18);
+    vrm.expressionManager.setValue(v, bouche[v]);
+  }
+
+  // Regard
+  if (caseRegard.checked) {
+    cible.position.set(souris.x * 1.5, 1.35 + souris.y * 0.8, 2);
+  } else {
+    camera.getWorldPosition(cible.position);
+  }
+
+  vrm.update(dt);
+  habiller(dt);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

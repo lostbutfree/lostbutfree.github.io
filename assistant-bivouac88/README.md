@@ -3,6 +3,34 @@
 Assistant local en HTML / CSS / JavaScript natif, sans service externe ni
 abonnement. Trois briques indépendantes :
 
+- **La nouvelle Niamh (VRM, décembre 2026)** : faite par Tito dans VRoid
+  Studio, elle remplace l'ancienne sur le site de test. Une tenue = un
+  fichier `Assets/vrm/*.vrm` (table `TENUES_VRM` de `js/character.js`,
+  choisie selon la saison ; `?saison=fin_annee` pour forcer). Les
+  animations de l'ancienne Niamh sont reportées sur son squelette au
+  chargement (`cuireClipVrm`), son visage s'anime (`EXPRESSIONS_ANIMATION`,
+  clignement, regard vers la souris, bouche quand une réplique s'affiche via
+  `window.characterParler`). Bibliothèque : `lib/three-vrm-3.6.1.module.min.js`
+  (@pixiv/three-vrm, MIT, import de three réécrit vers la même URL que le
+  reste). `?ancienne=1` remet l'ancienne Niamh. Page d'essai :
+  `essai-vrm.html`.
+- **La garde-robe (en essai)** : un corps de base en sous-vêtements
+  (`Assets/vrm/garde-robe/niamh-base.vrm`) + des vêtements séparés, chacun
+  dans un petit `.vrm` (100 à 200 Ko) avec sa physique. Tito habille la base
+  dans VRoid et exporte une tenue (réglages fixes : Hair 50, Face 0, Body 30,
+  Outfit 30, Materials Default, Texture Shrinked, bones 0) ; on la découpe
+  avec `python3 outils/decouper-tenue.py tenue.vrm base.vrm
+  Assets/vrm/garde-robe/ nom` puis on l'ajoute à `garde-robe.json`.
+  `outils/alleger-vrm.py` retire la miniature d'un VRM. À l'affichage, la
+  pose du corps est recopiée sur chaque pièce ; les chaussures à talon
+  remontent le corps (`talon`) et rentrent les pieds nus ; une pièce venue
+  d'une tenue à talons est recalée si on la porte avec d'autres chaussures.
+  Toutes les pièces se mélangent librement. Retouches : `recolorer-piece.py`
+  (teinte), `remplacer-texture.py` (texture peinte, ex. broderies),
+  `colliders-jambes.py` (les jambes repoussent jupes et robes longues).
+  Page d'essai : `essai-garde-robe.html`, avec un nuancier par zone de
+  vêtement (couleurs gardées dans le navigateur, bouton « Copier mes
+  couleurs pour Claude » pour les fixer ensuite dans les fichiers).
 - **Le personnage** (`js/character.js`) : l'avatar 3D, ses animations, sa
   position et sa zone cliquable. Le modèle est `Assets/Niamh.glb` (Niamh
   seule, ~330 Ko). Ses animations sont chacune dans un petit fichier de

@@ -5,6 +5,9 @@
 // ?atelier=1 : page affichée DANS l'Atelier (aperçu) : Niamh seule, sans
 //   scène ni visite ; c'est l'Atelier qui la pilote.
 import { authenticateAdmin, showAdminError } from './admin-auth.js';
+import { estCachee, montrerRappel } from './discretion.js';
+
+const OUTILS = ['studio-photo.html', 'essai-garde-robe.html'];
 
 (async function () {
   try {
@@ -18,6 +21,15 @@ import { authenticateAdmin, showAdminError } from './admin-auth.js';
     if (isAdmin) {
       const authorized = await authenticateAdmin();
       if (!authorized) return;
+
+      // Outil demandé (studio photo, garde-robe) : on y retourne, connecté.
+      // La connexion GitHub ne revient que sur les pages du site, d'où ce détour.
+      const outil = params.get('outil');
+      if (OUTILS.includes(outil)) {
+        const racineOutil = window.B88?.racine || '';
+        window.location.replace(new URL(racineOutil + 'assistant-bivouac88/' + outil, window.location.href).href);
+        return;
+      }
 
       // Le nouvel Atelier remplace le panneau flottant.
       if (params.get('ancien') !== '1') {
@@ -68,10 +80,12 @@ import { authenticateAdmin, showAdminError } from './admin-auth.js';
       || data.avatar?.hitbox
       || { width: 140, height: 145, offsetX: 0, offsetY: 0 };
 
-    // Niamh vient sur toutes les pages, même sans scène enregistrée :
-    // scene-reader.js la fait alors accompagner la visite et se poser
-    // dans le coin. Seul le journal reste sans elle pour l'instant.
-    if (!isAdmin && !dansAtelier && (!page || page === 'journal')) return;
+    // Niamh accompagne Bivouac88 : elle vient sur les pages du projet,
+    // même sans scène enregistrée (scene-reader.js la fait accompagner la
+    // visite et se poser dans le coin). Pas sur l'accueil Lost but Free
+    // (le hub, décision de Tito le 08/12), ni sur le journal.
+    const SANS_NIAMH = ['hub', 'journal'];
+    if (!isAdmin && !dansAtelier && (!page || SANS_NIAMH.includes(page))) return;
 
     // Charger les styles.
     const cssDialogue = document.createElement('link');
@@ -89,15 +103,18 @@ import { authenticateAdmin, showAdminError } from './admin-auth.js';
     cssBulles.href = racine + 'assistant-bivouac88/css/bulles.css';
     document.head.appendChild(cssBulles);
 
+    // Le visiteur a caché Niamh : on ne charge rien de lourd, seulement la
+    // pastille qui la rappelle (discretion.js).
+    if (!isAdmin && !dansAtelier && estCachee()) {
+      window.B88_NIAMH_CACHEE = true;
+      montrerRappel(() => demarrer().catch(erreur => console.error('[Bivouaciste] Erreur de chargement :', erreur)));
+      return;
+    }
+    await demarrer();
+
+    async function demarrer() {
     // Forme de la bulle du dialogue choisie dans l'Atelier.
     window.B88_BULLE = data.avatar?.bulle || null;
-
-    // Décor des scènes (arbres, chaises…), dessiné sans fichier.
-    try {
-      window.B88_OBJETS = await import('./objets.js');
-    } catch (erreur) {
-      console.warn('[Bivouaciste] Objets de décor indisponibles :', erreur);
-    }
 
     // Charger les modules du Bivouaciste.
     await import('./character.js');
@@ -124,6 +141,7 @@ import { authenticateAdmin, showAdminError } from './admin-auth.js';
     console.info(
       `[Bivouaciste] ${matchingScenes.length} scène(s) disponible(s) pour "${page}" / "${device}".`
     );
+    }
 
   } catch (error) {
     console.error('[Bivouaciste] Erreur de chargement :', error);

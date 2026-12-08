@@ -262,6 +262,18 @@ const triggerCleanups = [];
     cancelCurrentScene();
   });
 
+  // « Cacher Niamh » (discretion.js) : plus aucune scène tant qu'elle est
+  // cachée ; à son retour, elle reprend sa place de repos.
+  document.addEventListener('b88:niamh-cachee', () => {
+    sceneInterrompue = null;
+    cancelCurrentScene();
+    clearPositionUpdater();
+    demonterDecorRepos();
+  });
+  document.addEventListener('b88:niamh-revenue', () => {
+    setTimeout(() => { if (!tourActive) niamhAuRepos(); }, 0);
+  });
+
   document.addEventListener('b88:dialogue-close', () => {
     dialogueOuvert = false;
 
@@ -314,6 +326,7 @@ const triggerCleanups = [];
   const COTE_QUEUE = { haut: 'bas', bas: 'haut', gauche: 'droite', droite: 'gauche' };
 
   function direBulle(texte, secondes, style) {
+    if (window.B88_NIAMH_CACHEE) return; // le visiteur l'a cachée
     const st = style && typeof style === 'object' ? style : {};
     const forme = st.forme || 'classique';
     const cote = COTE_QUEUE[st.cote] ? st.cote : 'haut';
@@ -332,8 +345,13 @@ const triggerCleanups = [];
 
     bulle.className = `b88-bulle b88-scene-bulle forme-${forme} queue-${queue} queue-${COTE_QUEUE[cote]}`;
     bulle.style.setProperty('--queue-pos', queuePos * 100 + '%');
-    bulle.textContent = texte;
     bulle.hidden = false;
+    // Le texte s'écrit au rythme de sa bouche (parole.js)
+    bulle.textContent = texte;
+    const cetteBulle = bulle;
+    import('./parole.js').then(({ ecrire }) => {
+      if (bulle === cetteBulle && !cetteBulle.hidden) ecrire(cetteBulle, texte);
+    }).catch(() => {});
 
     const suivre = () => {
       if (!bulle || bulle.hidden) return;
@@ -370,103 +388,70 @@ const triggerCleanups = [];
   }
 
   // ---------------------------------------------------------------
-  // OBJETS DE DÉCOR (arbre, chaise, feu de camp… : js/objets.js)
+  // OBJETS DE DÉCOR 3D (Assets/decor, catalogue decor.json ; decor3d.js)
   // ---------------------------------------------------------------
-  // scene.objets = [{ id, type, at: point, taille, devant, miroir, de, a }]
+  // scene.objets = [{ id, type, at: point, taille, devant, miroir, rotY, de, a }]
+  // type = identifiant du catalogue (« Pine_2 », « k-campfire-pit »…).
   // Un objet est visible de l'étape « de » à l'étape « a » (vide = jusqu'à
   // la fin de la scène, et il reste si la scène garde sa dernière pose).
+  // « devant » : il passe devant Niamh, sinon derrière elle.
 
-  const objetsAffiches = new Map();
-  let calquesObjets = null;
-  let suiviObjets = 0;
+  const objetsAffiches = new Map(); // id → { obj, cle }
+  const PROFONDEUR_OBJET = 0.8; // m devant / derrière elle
+  const TAN_INCLINAISON = Math.tan(12 * Math.PI / 180);
 
-  function lesCalques() {
-    if (!calquesObjets) {
-      const creer = (id) => {
-        const c = document.createElement('div');
-        c.id = id;
-        c.className = 'b88-objets';
-        c.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:' +
-          (id === 'b88-objets-devant' ? 10001 : 9990);
-        document.body.appendChild(c);
-        return c;
-      };
-      calquesObjets = { derriere: creer('b88-objets-derriere'), devant: creer('b88-objets-devant') };
-    }
-    return calquesObjets;
-  }
-
-  function placerObjets() {
-    const lib = window.B88_OBJETS;
-    if (!lib) return;
-    const echelle = Number(window.characterScale) || 1;
-    for (const { el, obj } of objetsAffiches.values()) {
-      if (!obj.at) continue;
-      const p = resolvePoint(obj.at);
-      const t = lib.tailleObjet(obj.type, obj.taille, echelle);
-      el.style.width = t.l + 'px';
-      el.style.height = t.h + 'px';
-      el.style.left = (p.x - t.l / 2) + 'px';
-      el.style.top = (window.innerHeight - p.y - t.h) + 'px';
-    }
-  }
-
-  function suivreObjets() {
-    cancelAnimationFrame(suiviObjets);
-    if (!objetsAffiches.size) return;
-    const boucle = () => {
-      placerObjets();
-      if (objetsAffiches.size) suiviObjets = requestAnimationFrame(boucle);
+  function specObjet(o) {
+    const dz = o.devant ? PROFONDEUR_OBJET : -PROFONDEUR_OBJET;
+    return {
+      id: o.type,
+      taille: Number(o.taille) || 1,
+      miroir: !!o.miroir,
+      rotY: Number(o.rotY) || 0,
+      dz,
+      dy: dz * TAN_INCLINAISON, // le pied de l'objet reste sur son point
     };
-    boucle();
   }
 
   function afficherObjets(scene, index) {
-    const lib = window.B88_OBJETS;
-    if (!lib) return;
+    if (!window.characterDecor) return;
     const voulus = (Array.isArray(scene?.objets) ? scene.objets : []).filter(o => (
-      o && lib.OBJETS[o.type] &&
+      o && o.type && o.at &&
       (Number(o.de) || 0) <= index &&
       (o.a === null || o.a === undefined || o.a === '' || index <= Number(o.a))
     ));
     const ids = new Set(voulus.map(o => String(o.id)));
 
-    for (const [id, e] of objetsAffiches) {
-      if (!ids.has(id)) { e.el.remove(); objetsAffiches.delete(id); }
+    for (const id of [...objetsAffiches.keys()]) {
+      if (!ids.has(id)) { window.characterDecorRetirer?.('obj-' + id, 0.3); objetsAffiches.delete(id); }
     }
 
-    const calques = lesCalques();
     for (const o of voulus) {
       const id = String(o.id);
+      const spec = specObjet(o);
+      const cle = JSON.stringify(spec);
       let e = objetsAffiches.get(id);
-      if (!e || e.type !== o.type) {
-        e?.el.remove();
-        const el = document.createElement('div');
-        el.className = 'b88-objet';
-        el.dataset.id = id;
-        el.style.position = 'absolute';
-        el.innerHTML = lib.svgObjet(o.type);
-        e = { el, type: o.type };
-        objetsAffiches.set(id, e);
-      }
+      if (!e) { e = { obj: o, cle: null }; objetsAffiches.set(id, e); }
       e.obj = o;
-      e.el.classList.toggle('miroir', !!o.miroir);
-      const calque = o.devant ? calques.devant : calques.derriere;
-      if (e.el.parentNode !== calque) calque.appendChild(e.el);
+      if (e.cle === cle) continue;
+      const premiere = e.cle === null;
+      e.cle = cle;
+      if (!premiere && window.characterDecorMaj) { window.characterDecorMaj('obj-' + id, [spec]).catch(() => {}); continue; }
+      window.characterDecor('obj-' + id, [spec], {
+        position: () => (e.obj.at ? resolvePoint(e.obj.at) : null),
+        fondu: 0.35,
+      }).catch(() => {});
     }
-    suivreObjets();
   }
 
   function cacherObjets() {
-    cancelAnimationFrame(suiviObjets);
-    for (const e of objetsAffiches.values()) e.el.remove();
+    for (const id of objetsAffiches.keys()) window.characterDecorRetirer?.('obj-' + id, 0.3);
     objetsAffiches.clear();
   }
 
   function cacherBulle() {
     clearTimeout(bulleMinuteur);
     cancelAnimationFrame(bulleSuivi);
-    if (bulle) bulle.hidden = true;
+    if (bulle) { bulle.hidden = true; import('./parole.js').then(({ arreter }) => arreter(bulle)).catch(() => {}); }
   }
 
   // Poses enregistrées dans l'Atelier (scenes-v2.json, « poses ») :
@@ -622,6 +607,7 @@ const triggerCleanups = [];
 // Pendant la visite, seules les scènes de visite sont autorisées.
 // Hors visite, les scènes de visite restent inactives.
 if (!preview && dialogueOuvert) return;
+if (!preview && window.B88_NIAMH_CACHEE) return;
 if (!preview && tourActive !== isTourScene(scene)) return;
 if (!preview && !reprise && !canRun(scene)) return;
 
@@ -651,6 +637,7 @@ if (!preview && !reprise && !canRun(scene)) return;
 
     // Le décor d'une scène précédente (gardé avec sa dernière pose) s'en va.
     cacherObjets();
+    if (scene.id !== 'auto-repos') demonterDecorRepos();
 
     clearPositionUpdater();
 
@@ -1324,7 +1311,7 @@ const attachAll = () => {
     return versMoteur(borner(x, demiLargeur(), L - demiLargeur()), pieds);
   }
 
-  function sceneAuto(id, eventName, calc, animation) {
+  function sceneAuto(id, eventName, calc, animation, rotationY = 0) {
     const scene = {
       id,
       name: id,
@@ -1342,7 +1329,7 @@ const attachAll = () => {
         duration: null,
         pause: 0,
         move: { type: 'instant' },
-        rotation: { x: 0, y: 0, z: 0 },
+        rotation: { x: 0, y: rotationY, z: 0 },
         bubble: { x: 0, y: 0 },
         form: { x: 0, y: 0 }
       }],
@@ -1356,15 +1343,52 @@ const attachAll = () => {
     return scene;
   }
 
-  function niamhAuRepos() {
-    if (tourActive || aUneSceneEnregistree('load')) return;
+  // Son coin de repos a un petit décor 3D (bivouac.js, decor3d.js) :
+  // - page Météo & pêche : elle pêche au bord d'une mare ;
+  // - le soir (21 h - 6 h chez le visiteur) : assise sur une souche, au
+  //   coin du feu. Testable avec ?repos=peche, ?repos=soir ou ?repos=aucun.
+  function decorDuRepos() {
+    const force = new URLSearchParams(location.search).get('repos');
+    if (force === 'aucun') return null;
+    if (force === 'peche' || (!force && currentPage() === 'meteo')) return 'peche';
+    const h = new Date().getHours();
+    if (force === 'soir' || (!force && (h >= 21 || h < 6))) return 'soir';
+    return null;
+  }
+  let decorRepos = null;
+  function demonterDecorRepos() {
+    if (!decorRepos) return;
+    decorRepos = null;
+    window.characterCanne?.(false);
+    window.characterDecorRetirer?.('repos');
+  }
 
-    runScene(sceneAuto(
-      'auto-repos',
-      null,
-      () => ({ x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX), y: DOCK_BAS_PX }),
-      POSE_REPOS
-    ));
+  function niamhAuRepos() {
+    if (tourActive || aUneSceneEnregistree('load') || window.B88_NIAMH_CACHEE) return;
+
+    const decor = decorDuRepos();
+    const placeRepos = () => ({ x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX), y: DOCK_BAS_PX });
+    // Elle pêche tournée vers sa gauche ; au feu, un peu tournée vers lui.
+    const pose = decor === 'peche' ? 'Fishing' : decor === 'soir' ? 'Assi jambes croise' : POSE_REPOS;
+    const rotation = decor === 'peche' ? -45 : decor === 'soir' ? -25 : 0;
+    runScene(sceneAuto('auto-repos', null, placeRepos, pose, rotation));
+
+    if (!decor) { demonterDecorRepos(); return; }
+    decorRepos = decor;
+    import('./bivouac.js').then(async (b) => {
+      if (decorRepos !== decor || !window.characterDecor) return;
+      if (decor === 'peche') {
+        window.characterCanne?.(true);
+        await window.characterDecor('repos', b.decorPeche());
+        return;
+      }
+      // Au feu : la souche à la hauteur de ses hanches (pose prise).
+      await new Promise(r => setTimeout(r, 700));
+      if (decorRepos !== decor) return;
+      const h = b.hauteurHanches();
+      const souche = h ? Math.min(0.6, Math.max(0.25, h - 0.04)) : 0.42;
+      await window.characterDecor('repos', b.decorSoir(souche));
+    }).catch(() => {});
   }
 
   function installerNiamhAuto() {

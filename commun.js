@@ -258,14 +258,14 @@ fenetre.className = 'b88-geo-dialog';
 
 var titre = document.createElement('h2');
 titre.id = 'b88-geo-titre';
-titre.textContent = 'Votre position';
+titre.textContent = 'Ta position';
 
 var texte = document.createElement('p');
 texte.textContent =
-  'Pour personnaliser la carte et la météo, Bivouac88 peut utiliser votre position. ' +
+  'Pour te montrer la carte et la météo autour de toi, Bivouac88 peut utiliser ta position. ' +
   'Les coordonnées sont transmises à Open-Meteo pour les prévisions. ' +
   'OpenStreetMap peut déduire la zone affichée sur la carte. ' +
-  'Bivouac88 ne reçoit ni ne conserve vos coordonnées. Votre choix est mémorisé 30 jours.';
+  'Bivouac88 ne reçoit ni ne conserve tes coordonnées. Ton choix est gardé 30 jours.';
 
 var accepter = document.createElement('button');
 accepter.type = 'button';
@@ -303,6 +303,15 @@ accepter.focus();
 // le pied de page de toutes les pages.
 var VERSION = 'v1.1';
 
+// Badge d'état du voyage (résumé, étapes, stats) : « Préparatifs » tant que
+// la date de départ n'est pas passée, « En route » ensuite.
+function badgeVoyage(el, depart) {
+  if (!el) return;
+  var cible = depart ? new Date(depart).getTime() : NaN;
+  var avant = !isNaN(cible) && cible > Date.now();
+  el.innerHTML = '<i></i>' + (avant ? 'Préparatifs' : 'En route');
+}
+
 window.B88 = Object.freeze({
   API: API_URL,
   VERSION: VERSION,
@@ -321,6 +330,7 @@ window.B88 = Object.freeze({
   creerRevelateur: creerRevelateur,
   chargerAvecCache: chargerAvecCache,
   carteCalme: carteCalme,
+  badgeVoyage: badgeVoyage,
   // Bouton Partager : utilisé par l'en-tête commun et par le hub (index.html)
   partager: partager
 });
@@ -495,12 +505,14 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
     // ---- Menu commun ----
    if (!document.querySelector('.menu-site') && document.body.dataset.page !== 'hub') {
    var PAGES = [
-      { id: 'resume',    nom: 'Résumé',          url: 'resume.html' },
+      // Retour au hub Lost but Free (racine du site)
+      { id: 'hub',       nom: 'Lost but Free',   url: '', racine: true, boussole: true },
+      { id: 'resume',    nom: 'Aperçu',          url: 'resume.html' },
       { id: 'etapes',    nom: 'Étapes',          url: 'etapes.html' },
-        { id: 'stats',     nom: 'Stats',           url: 'stats.html' },
-        { id: 'journal',   nom: 'Journal de bord', url: 'journal.html' },
-        { id: 'meteo',     nom: 'Météo & pêche',   url: 'peche/meteo.html' },
-        { id: 'carte-poi', nom: "Points d'intérêt", url: 'carte-poi.html' }
+        { id: 'stats',     nom: 'Compteur',        url: 'stats.html' },
+        { id: 'journal',   nom: 'Carnet',          url: 'journal.html' },
+        { id: 'meteo',     nom: 'Météo-pêche',     url: 'peche/meteo.html' },
+        { id: 'carte-poi', nom: 'Spots',           url: 'carte-poi.html' }
       ];
       // Les liens partent toujours du dossier bivouac88/, d'où que l'on soit
       var segment = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
@@ -513,8 +525,22 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
         if (actif) nomCourant = p.nom;
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.href = projet + p.url;
-        a.textContent = p.nom;
+        a.href = (p.racine ? dossier : projet) + p.url;
+        if (p.boussole) {
+          // Retour au hub : la boussole de la présentation, sans texte
+          a.className = 'menu-site__boussole';
+          a.setAttribute('aria-label', p.nom);
+          a.title = p.nom;
+          a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".6"/>' +
+            '<path d="M12 2.2 L13.6 12 L12 10.6 L10.4 12 Z" fill="currentColor"/>' +
+            '<path d="M12 21.8 L13.6 12 L12 13.4 L10.4 12 Z" fill="currentColor" opacity=".45"/>' +
+            '<path d="M2.2 12 L12 10.4 L10.6 12 L12 13.6 Z" fill="currentColor" opacity=".45"/>' +
+            '<path d="M21.8 12 L12 10.4 L13.4 12 L12 13.6 Z" fill="currentColor" opacity=".45"/>' +
+            '<circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>';
+        } else {
+          a.textContent = p.nom;
+        }
         if (actif) a.setAttribute('aria-current', 'page');
         li.appendChild(a);
         ul.appendChild(li);

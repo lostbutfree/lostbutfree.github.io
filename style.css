@@ -19,7 +19,7 @@
    - html.insta (ajoutée par commun.js) est réservée aux vrais bugs du
      navigateur Instagram, jamais à la mise en page.
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+/* Polices : chargées par un <link> dans le <head> de chaque page (plus rapide qu'un @import). */
 :root {
   --fond: #12100e;
   --carte: #1b1612;
@@ -292,24 +292,11 @@ h1.titre-page {
 }
 .pied a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
-/* Numéro de version : discret, dans le coin du pied de page.
+/* Numéro de version : discret, entre parenthèses après « Made with ♥ by Tito ».
    La seule ligne à changer est `VERSION` en tête de commun.js. */
-.pied { position: relative; }
 .pied-version {
-  display: block;
-  margin-top: 10px;
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  opacity: 0.38;
+  opacity: 0.45;
   cursor: default;
-}
-@media (min-width: 768px) {
-  .pied-version {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-  }
 }
 
 /* Lien d'évitement : invisible à la souris, premier arrêt au clavier.

@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org blob:; connect-src 'self' https://api.open-meteo.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Polices en un seul appel, chargé tôt (avant : @import en chaîne dans style.css puis ambiance.css) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lostbutfree.github.io/bivouac88/peche/meteo.html">
@@ -344,8 +348,9 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 @media (max-width: 900px) { .hero-meteo .temp { font-size: 54px; } }
 @media (min-width: 900px) { #peche-regles .p-regles { columns: 2; column-gap: 32px; } #peche-regles .p-regles > * { break-inside: avoid; } }
 </style>
+<link rel="stylesheet" href="../../ambiance.css">
 </head>
-<body data-page="meteo">
+<body data-page="meteo" class="ambiance charte-jour" data-vie="non">
 <div id="fond-meteo" data-fond=""></div>
 <svg id="ciel-svg" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="astre"></div>
@@ -1734,5 +1739,6 @@ var SOUS_GROUPES = {
   });
 })();
 </script>
+<script src="../../ambiance.js"></script>
 </body>
 </html>

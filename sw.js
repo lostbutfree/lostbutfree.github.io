@@ -20,7 +20,7 @@
    À CHANGER quand la liste PRECACHE change : VERSION (n'importe quelle
    nouvelle valeur). Pour le reste, les mises à jour arrivent seules.
    ===================================================================== */
-var VERSION = 'v1.3-lbf23';
+var VERSION = 'v1.5.7-prises';
 
 var PORTEE = self.registration.scope;              // .../ (prod) ou .../<dépôt de dev>/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';
@@ -38,9 +38,10 @@ var PRECACHE = [
   './', 'index.html', 'bivouac88/resume.html', 'bivouac88/etapes.html', 'bivouac88/etape.html', 'bivouac88/stats.html', 'bivouac88/carte-poi.html',
   'bivouac88/journal.html', 'bivouac88/peche/meteo.html',
   'style.css', 'commun.js', 'ambiance.css', 'ambiance.js', 'site.webmanifest', 'bivouac88/site.webmanifest',
-  'lib/leaflet.min.css', 'lib/leaflet.min.js', 'lib/MarkerCluster.min.css',
+  'lib/leaflet.min.css', 'lib/leaflet-cartes.min.css', 'lib/leaflet.min.js', 'lib/MarkerCluster.min.css',
   'lib/MarkerCluster.Default.min.css', 'lib/leaflet.markercluster.min.js',
-  'bivouac88/journal/journal-3d.css', 'bivouac88/journal/journal-3d.js',
+  'bivouac88/journal/journal-3d.css', 'bivouac88/journal/journal-3d.js', 'bivouac88/js/mes-spots.js',
+  'espace/', 'vie-privee/', 'salon/salon.js', 'salon/salon.css', 'compte/kv.js', 'compte/crypto.js', 'compte/sync_firebase.js', 'compte/account.js', 'compte/perso.js', 'bivouac88/peche/carnet.js', 'bivouac88/peche/prises.js',
   'images/logo-velo-boussole-512.png', 'images/lost_but_free.webp', 'images/lost_but_free-360.webp', 'images/accueil-foret.webp',
   'images/favicon.ico', 'images/favicon-32x32.png', 'images/favicon-16x16.png',
   'images/apple-touch-icon.png', 'images/icon-192.png', 'images/lbf-icon-192.png',
@@ -58,7 +59,7 @@ var PRECACHE = [
 
 // Dossiers du site. Une autre adresse sur le même domaine (un autre dépôt
 // GitHub Pages, par exemple) n'est jamais touchée.
-var DOSSIERS = { bivouac88: 1, lib: 1, images: 1, polices: 1, 'livre-dor': 1, 'assistant-bivouac88': 1 };
+var DOSSIERS = { bivouac88: 1, lib: 1, images: 1, polices: 1, 'livre-dor': 1, salon: 1, 'assistant-bivouac88': 1 };
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(STATIQUE).then(function (c) {

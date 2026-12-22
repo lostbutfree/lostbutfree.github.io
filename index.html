@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://static.cloudflareinsights.com https://cloudflareinsights.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://static.cloudflareinsights.com https://cloudflareinsights.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.lostbutfree.workers.dev https://lbf-salon-test.lostbutfree.workers.dev https://lbf-salon.lostbutfree.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Polices en un seul appel, chargé tôt (avant : @import en chaîne dans style.css puis ambiance.css) -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#12100e">
@@ -32,8 +32,7 @@
 
   <!-- Feuilles de style communes en lecture seule + styles propres à TEST -->
   <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./assistant-bivouac88/css/dialogue.css">
-<link rel="stylesheet" href="./assistant-bivouac88/css/character.css">
+  <link rel="stylesheet" href="./salon/salon.css">
   <title>Lost but Free · Bivouac88, tour d'Europe à vélo</title>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","name":"Lost but Free","alternateName":["Bivouac88","LostButFree"],"url":"https://lostbutfree.github.io/"}
@@ -312,7 +311,7 @@
     .hub-suivre-duo .hub-suivre-lien svg { flex: none; }
 
     /* Petit téléphone : « Partager » cède la place, le natif reste via le menu */
-    @media (max-width: 400px) {
+    @media (max-width: 460px) {   /* 460 : place pour le petit rond « Mon espace » */
       .hub-nav-partage { display: none; }
     }
 
@@ -839,54 +838,55 @@
     }
 
     /* ---- La suite : envies et projets à venir ---- */
-    .hub-suite {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
-      gap: clamp(11px, 1vw + 8px, 18px);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
+    /* Petit rond « Mon espace » dans la barre du haut */
+    .hub-nav-actions .hub-nav-compte.connecte { background: var(--lbf-or, var(--accent, #e58e26)); border-color: var(--lbf-or, var(--accent, #e58e26)); }
+    .hub-nav-initiale { font: 700 14px/1 var(--serif, Georgia, serif); color: #1a120a; }
 
-    .hub-suite li {
-      padding: clamp(18px, 1.2vw + 14px, 24px) clamp(18px, .9vw + 15px, 24px);
-      border: 1px dashed var(--trait-actif, #5c4a3b);
-      border-radius: 5px;
-      background: none;
+    /* Bandeau Lost in Frames (2e projet) */
+    /* L'écosystème : 4 cases au même niveau (voyage, appli, communauté, compte) */
+    .hub-eco-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(11px, 1vw + 8px, 18px); }
+    .hub-eco-case {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+      padding: clamp(18px, 1.2vw + 14px, 26px) clamp(14px, .9vw + 11px, 20px);
+      border: 1px solid var(--accent-trait, rgba(229,142,38,.35)); border-radius: 6px;
+      background: radial-gradient(120% 90% at 50% 0%, rgba(217,166,90,.13), transparent 60%), var(--carte, #1b1612);
+      color: inherit; text-decoration: none; transition: border-color .2s, transform .2s;
     }
-
-    .hub-suite h3 {
-      margin: 0 0 7px;
-      font-family: var(--serif, Georgia, serif);
-      font-size: clamp(18px, .3vw + 17px, 20px);
-      font-weight: 600;
-      color: var(--papier, #f2ebd9);
+    .hub-eco-case:hover { border-color: var(--accent, #e58e26); transform: translateY(-3px); }
+    .hub-eco-ico { width: clamp(72px, 5vw + 40px, 96px); aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 4px;
+      border-radius: 22%; overflow: hidden; box-shadow: 0 6px 22px rgba(0,0,0,.45); background: #000; }
+    .hub-eco-ico img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .hub-eco-ico.rond { border-radius: 50%; }
+    .hub-eco-ico.moi { border-radius: 50%; border: 1px solid var(--accent-trait, rgba(229,142,38,.35)); background: radial-gradient(circle at 30% 25%, #3b2a1a, #1a120a); color: #d9a65a; }
+    .hub-eco-ico.moi svg { width: 46%; }
+    .hub-eco-titre { font-family: var(--serif, Georgia, serif); font-size: var(--titre-3, 21px); font-weight: 600; color: var(--papier, #f2ebd9); }
+    .hub-eco-titre i { color: #d9a65a; font-size: .75em; }
+    .hub-eco-titre .hub-88 { color: var(--accent, #e58e26); }
+    .hub-eco-desc { color: var(--papier-doux, #ded2bd); font-size: var(--petit, 14px); line-height: 1.5; flex: 1; }
+    .hub-eco-case .hub-card-suite { color: var(--accent, #e58e26); font-weight: 600; }
+    @media (max-width: 900px) { .hub-eco-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 420px) { .hub-eco-case { padding: 16px 10px; } .hub-eco-desc { font-size: 13px; } }
+    /* Rang salon + suivre : moitié / moitié sur grand écran */
+    .hub-rang { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(16px, 2vw + 8px, 32px); align-items: start;
+      width: min(1100px, 100% - clamp(36px, 2vw + 30px, 44px)); margin: 0 auto clamp(40px, 4vw + 24px, 72px); }
+    .hub-rang .hub-salon { width: auto; margin: 0; padding: 0; }
+    .hub-rang .hub-salon .hub-section-heading { text-align: left; margin: 0 0 14px; max-width: none; }
+    .hub-rang .hub-salon .hub-section-heading h2 { font-size: var(--titre-2, 26px); }
+    .hub-rang .hub-salon .hub-kicker { justify-content: flex-start; }
+    .hub-rang .salon-fil { max-height: 360px; }
+    .hub-cote { grid-template-columns: 1fr; border-top: 0; align-self: stretch; align-content: center; }
+    .hub-cote .hub-suivre { padding: clamp(24px, 2vw + 14px, 36px) 16px; }
+    .hub-cote .hub-livre { border-left: 0; border-top: 1px solid var(--trait-subtil, #251e18); }
+    .ambiance .hub-cote .hub-livre { border-left: 0; border-top-color: var(--or-trait); }
+    @media (max-width: 860px) {
+      .hub-rang { grid-template-columns: 1fr; }
+      .hub-cote { grid-template-columns: 1fr 1fr; border-top: 1px solid var(--trait-subtil, #251e18); }
+      .hub-cote .hub-livre { border-top: 0; border-left: 1px solid var(--trait-subtil, #251e18); }
     }
-
-    .hub-suite p {
-      margin: 0;
-      color: var(--discret, #9c907b);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .hub-suite .hub-suite-flou { position: relative; overflow: hidden; }
-    .hub-suite .hub-suite-flou > :not(.hub-suite-filigrane) { filter: blur(5px); opacity: .55; user-select: none; }
-    .hub-suite .hub-suite-filigrane {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-family: var(--serif, Georgia, serif); font-style: italic; font-size: clamp(15px, .3vw + 14px, 18px);
-      color: var(--discret, #9c907b); transform: rotate(-6deg); pointer-events: none;
-    }
-
-    .hub-suite .hub-suite-etat {
-      display: inline-block;
-      margin-bottom: 10px;
-      font-family: var(--mono, monospace);
-      font-size: 10px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--accent, #e58e26);
-    }
+    /* Salon : lien vers le serveur Discord dans l'en-tête */
+    .hub-salon-discord { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--accent, #e58e26); font-weight: 600; text-decoration: none; }
+    .hub-salon-discord img { width: 34px; height: 34px; border-radius: 50%; }
+    .hub-salon-discord:hover span { text-decoration: underline; }
 
     /* ---- Mobile (< 768px) : téléphones ET navigateur Instagram ----
        Seuls les changements de structure sont ici : les tailles, elles,
@@ -1083,7 +1083,6 @@
     .ambiance .hub-compte-cases .hub-chiffre { position: relative; border-color: var(--or-trait); background: linear-gradient(180deg, color-mix(in srgb, var(--lbf-or) 10%, transparent), color-mix(in srgb, #000 18%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lbf-or) 25%, transparent); }
     [data-theme="light"] .ambiance .hub-compte-cases .hub-chiffre { background: linear-gradient(180deg, color-mix(in srgb, var(--lbf-or) 10%, transparent), color-mix(in srgb, #fff 25%, transparent)); }
     .ambiance .hub-compte-cases .hub-chiffre b { font-size: clamp(26px, 2vw + 18px, 38px); }
-    .ambiance .hub-suite li { position: relative; border-color: var(--or-trait); background: color-mix(in srgb, var(--carte) 55%, transparent); }
     .ambiance .hub-suivre-duo { border-top-color: var(--or-trait); }
     .ambiance .hub-suivre-duo .hub-livre { border-left-color: var(--or-trait); }
     .ambiance .hub-suivre-lien { border-color: var(--or-trait); color: var(--lbf-or); font-family: var(--titre-orne); letter-spacing: .14em; background: color-mix(in srgb, var(--lbf-or) 6%, transparent); }
@@ -1111,6 +1110,7 @@
         <a class="hub-nav-don" data-don href="#">Soutenir</a>
         <button class="hub-nav-partage" type="button" id="btn-partage-hub" title="Partager">Partager</button>
         <a class="hub-nav-insta" href="https://www.instagram.com/lostbutfree88" target="_blank" rel="noopener noreferrer" aria-label="Lost but Free sur Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+        <a class="hub-nav-insta hub-nav-compte" id="btn-compte" href="espace/" aria-label="Mon espace (compte Lost but Free, facultatif)" title="Mon espace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg></a>
         <button class="hub-nav-theme" type="button" id="btn-theme" aria-label="Changer de thème" title="Thème"></button>
         <button class="hub-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-principal">
           <span></span><span></span><span></span>
@@ -1143,6 +1143,73 @@
     </header>
 
     <main class="hub-main">
+      <!-- ================= L'écosystème : tout Lost but Free au même endroit ================= -->
+      <section class="hub-content hub-eco" id="ecosysteme" data-niamh="ecosysteme">
+        <div class="hub-section-heading apparait">
+          <p class="hub-kicker orne">Lost but Free</p>
+          <h2>Une vie sur la route</h2>
+          <p>
+            Le voyage le jour, un film le soir au fond de la tente, les gens croisés en chemin,
+            et un coin à soi. Tout est ici, avec un seul compte, facultatif.
+          </p>
+        </div>
+        <div class="hub-eco-grille">
+          <a class="hub-eco-case panneau apparait" style="--retard:0s" href="#projet">
+            <span class="hub-eco-ico"><img src="images/icon-192.png" alt="" width="192" height="192" loading="lazy"></span>
+            <span class="hub-card-number">LE JOUR · LE VOYAGE</span>
+            <span class="hub-eco-titre">Bivouac<span class="hub-88">88</span></span>
+            <span class="hub-eco-desc">Le tour d'Europe à vélo : les étapes, le carnet, les spots et la météo-pêche.</span>
+            <span class="hub-card-suite">Suivre le voyage <span>→</span></span>
+          </a>
+          <a class="hub-eco-case panneau apparait" style="--retard:.08s" href="https://lostinframes.github.io/" data-lif target="_blank" rel="noopener">
+            <span class="hub-eco-ico"><img src="images/lost-in-frames-240.webp" alt="" width="120" height="120" loading="lazy"></span>
+            <span class="hub-card-number">LE SOIR · L'APPLI</span>
+            <span class="hub-eco-titre">Lost <i>in</i> Frames</span>
+            <span class="hub-eco-desc">Les films et séries des soirées sous la tente : ce que j'ai vu, l'épisode suivant, même hors ligne.</span>
+            <span class="hub-card-suite">Ouvrir l'appli <span>→</span></span>
+          </a>
+          <a class="hub-eco-case panneau apparait" style="--retard:.16s" href="#salon">
+            <span class="hub-eco-ico rond"><img src="images/lost-and-found-192.png" alt="" width="192" height="192" loading="lazy"></span>
+            <span class="hub-card-number">LES AUTRES · LA COMMUNAUTÉ</span>
+            <span class="hub-eco-titre">Lost <i>&amp;</i> Found</span>
+            <span class="hub-eco-desc">Le salon partagé avec Discord, pour parler vélo, bivouac et matériel avec ceux qu'on croise.</span>
+            <span class="hub-card-suite">Rejoindre la discussion <span>→</span></span>
+          </a>
+          <a class="hub-eco-case panneau apparait" style="--retard:.24s" href="espace/">
+            <span class="hub-eco-ico moi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg></span>
+            <span class="hub-card-number">TON COIN · LE COMPTE</span>
+            <span class="hub-eco-titre">Mon espace</span>
+            <span class="hub-eco-desc">Un compte unique pour tout : tes spots, ton carnet de pêche, ton pseudo. Chiffré, jamais obligatoire.</span>
+            <span class="hub-card-suite">Ouvrir mon espace <span>→</span></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ================= Le salon (moitié gauche) + Instagram et livre d'or (moitié droite) ================= -->
+      <div class="hub-rang">
+      <!-- Lost & Found : le salon partagé avec Discord (salon/salon.js, relais salon/relais/worker.js) -->
+      <section class="hub-content hub-salon" id="salon" data-niamh="salon">
+        <div class="hub-section-heading apparait">
+          <p class="hub-kicker orne">La communauté</p>
+          <h2>Lost &amp; Found</h2>
+          <p>Le salon où ceux qui se perdent finissent par se retrouver. La même conversation que sur Discord : écris d’où tu veux.</p>
+          <a class="hub-salon-discord" href="https://discord.gg/qasFqp6GdQ" target="_blank" rel="noopener"><img src="images/lost-and-found-192.png" alt="" width="34" height="34" loading="lazy"><span>Rejoindre le serveur Discord</span> →</a>
+        </div>
+        <div class="salon" id="salon-boite"></div>
+      </section>
+      <!-- Instagram et livre d'or, à droite du salon -->
+      <div class="hub-suivre-duo hub-cote">
+      <section class="hub-suivre" data-niamh="instagram" aria-label="Suivre Lost but Free">
+        <p>La route se raconte aussi au jour le jour.</p>
+        <a class="hub-suivre-lien" href="https://www.instagram.com/lostbutfree88" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg><span>@lostbutfree88</span></a>
+      </section>
+
+      <section class="hub-suivre hub-livre" aria-label="Livre d'or">
+        <p>De passage par ici ? Laisse ton mot sur la carte.</p>
+        <a class="hub-suivre-lien" href="livre-dor/carte-vivante.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Livre d'or</span></a>
+      </section>
+      </div>
+      </div>
       <!-- ================= Projet en cours : Bivouac88 ================= -->
       <section class="hub-content" id="projet" data-niamh="projet">
         <div class="hub-section-heading apparait">
@@ -1243,20 +1310,6 @@
         </div>
       </section>
 
-      <!-- ================= Ce qui vient ensuite =================
-           Pour ajouter un projet ou une envie : une ligne dans le tableau
-           SUITE du script en bas de page. Rien d'autre à toucher. -->
-      <section class="hub-content" id="suite" data-niamh="suite">
-        <div class="hub-section-heading apparait">
-          <p class="hub-kicker orne">La suite</p>
-          <h2>Ce qui n'est pas encore écrit</h2>
-          <p>
-            Bivouac88 est le premier projet de Lost but Free, pas le dernier.
-            La suite s'écrira en chemin : elle apparaîtra ici le jour où elle sera réelle.
-          </p>
-        </div>
-        <ul class="hub-suite" id="hub-suite"></ul>
-      </section>
 
       <!-- ================= Galerie : la route en images =================
            Construite en bas de page à partir des photos des étapes faites et
@@ -1279,18 +1332,7 @@
         <button class="v-suiv" type="button" aria-label="Photo suivante">›</button>
       </div>
 
-      <!-- Instagram à gauche, livre d'or à droite -->
-      <div class="hub-suivre-duo">
-      <section class="hub-suivre" data-niamh="instagram" aria-label="Suivre Lost but Free">
-        <p>La route se raconte aussi au jour le jour.</p>
-        <a class="hub-suivre-lien" href="https://www.instagram.com/lostbutfree88" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg><span>@lostbutfree88</span></a>
-      </section>
 
-      <section class="hub-suivre hub-livre" aria-label="Livre d'or">
-        <p>De passage par ici ? Laisse ton mot sur la carte.</p>
-        <a class="hub-suivre-lien" href="livre-dor/carte-vivante.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Livre d'or</span></a>
-      </section>
-      </div>
 
       <!-- Horizon de fin de page : montagnes en trois plans, teintées selon la saison (neige en hiver) -->
       <div class="horizon" aria-hidden="true">
@@ -1306,6 +1348,10 @@
 
   <!-- Menu burger -->
   <script>
+    // site de test du hub : l'appli de test (même base Firebase de test)
+    if (/^\/lostbutfree-claude\//.test(location.pathname)) {
+      document.querySelectorAll('a[data-lif]').forEach(a => { a.href = 'https://lostinframes.github.io/lostinframes-dev/'; });
+    }
     const burger = document.querySelector('.hub-burger');
     const menu = document.getElementById('menu-principal');
 
@@ -1334,22 +1380,19 @@
        Pour en ajouter un : une ligne ici. Mettre etat: 'En cours' ou
        'Bientôt' quand ça devient réel, et déplacer le projet plus haut
        dans la page le jour où il existe vraiment. */
-    // Vide pour l'instant (choix de Tito : ne rien promettre) : 3 cases floutées s'affichent.
+    // Vide pour l'instant (choix de Tito : ne rien promettre) : 1 case floutée « à venir » s'affiche
+    // (22/12 : Lost in Frames et le Discord ont pris les deux autres places).
     // Exemple d'entrée : { etat: 'Bientôt', titre: 'Un nom', texte: 'Une phrase.' }
-    const SUITE = [];
-    const listeSuite = document.getElementById('hub-suite');
-    if (listeSuite) {
-      const esc = (window.B88 && B88.esc) ? B88.esc : (t => String(t));
-      listeSuite.innerHTML = SUITE.length ? SUITE.map(p =>
-        '<li><span class="hub-suite-etat">' + esc(p.etat) + '</span>' +
-        '<h3>' + esc(p.titre) + '</h3><p>' + esc(p.texte) + '</p></li>'
-      ).join('') : [1, 2, 3].map(() =>
-        '<li class="hub-suite-flou" aria-hidden="true"><span class="hub-suite-etat">· · ·</span>' +
-        '<h3>Lorem ipsum</h3><p>Dolor sit amet, consectetur adipiscing elit, sed do eiusmod.</p>' +
-        '<span class="hub-suite-filigrane">Bientôt… peut-être</span></li>'
-      ).join('');
-      if (!SUITE.length) listeSuite.setAttribute('aria-label', 'Rien d’annoncé pour l’instant');
-    }
+    /* Petit rond « Mon espace » : l'initiale du compte s'il est ouvert sur cet appareil (lecture locale, aucun réseau). */
+    (function () {
+      const b = document.getElementById('btn-compte'); if (!b) return;
+      let s = null; const LBFP = /^\/lostbutfree-claude\//.test(location.pathname) ? 'lbf-test:' : 'lbf:'; try { s = JSON.parse(localStorage.getItem(LBFP + 'lif_session') || 'null'); } catch (e) {}
+      if (!s || !s.email || !s.emailVerified) return;
+      b.classList.add('connecte'); b.title = 'Mon espace · ' + s.email;
+      b.innerHTML = '<span class="hub-nav-initiale" aria-hidden="true"></span>';
+      b.firstChild.textContent = s.email.charAt(0).toUpperCase();
+    })();
+
 
     /* Données publiques du parcours, chargées UNE fois pour la page et
        partagées entre les chiffres en direct et la galerie. */
@@ -1540,6 +1583,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
   </script>
+  <script src="./salon/salon.js"></script>
   <script src="./ambiance.js"></script>
   <script type="module" src="./assistant-bivouac88/js/widget.js"></script>
   <!-- Cloudflare Web Analytics -->

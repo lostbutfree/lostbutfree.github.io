@@ -1,0 +1,67 @@
+# Lost & Found · le relais du salon partagé
+
+Le relais fait le lien entre le hub et un salon de Discord. Il garde le jeton du bot, qui n'apparaît jamais dans le site.
+Un seul relais, `lbf-salon-test`, sert le site de test ET le vrai site (un seul serveur Discord, un seul bot : choix du 22/12).
+Il accepte les comptes des deux bases Firebase (variable `FIREBASE_PROJECTS = lost-in-frames,lost-in-frames-test`).
+Un pseudo appartient à une adresse e-mail vérifiée : le même pseudo marche avec le compte de test et le vrai compte.
+
+**Le jour de la prod**, dans les réglages du Worker : `SITE = https://lostbutfree.github.io/` (liens des annonces),
+`FIREBASE_PROJECT = lost-in-frames` et `FIREBASE_KEY` = clé web de la vraie base (prises partagées annoncées).
+
+## Installer le relais de test (une fois, environ 20 minutes)
+
+### 1. Le serveur Discord
+1. Dans Discord : **+** (à gauche) → **Créer le mien** → **Pour un club ou une communauté**. Nom : `Lost but Free`.
+2. Ne crée aucun salon : le relais s'en charge.
+
+### 2. Le bot
+1. Ouvre <https://discord.com/developers/applications> → **New Application** → nom `Lost but Free`.
+2. Onglet **Bot** : décoche **Public Bot**, coche **Message Content Intent**, puis **Reset Token** et garde le jeton de côté. Ne le colle nulle part ailleurs qu'à l'étape 3.
+3. Onglet **OAuth2** → **URL Generator** : coche `bot` et `applications.commands`, puis la permission `Administrator`. Ouvre l'adresse générée et choisis le serveur `Lost but Free`.
+
+### 3. Le relais chez Cloudflare (même compte que la connexion admin)
+1. **Storage & Databases → KV → Create** : nom `lbf-salon-test`.
+2. **Workers & Pages → Create → Worker** : nom `lbf-salon-test` → **Deploy**, puis **Edit code** : remplace tout par le contenu de `worker.js` → **Deploy**.
+3. Dans le Worker, **Settings** :
+   - **Bindings → Add → KV namespace** : nom de variable `SALON`, espace `lbf-salon-test`.
+   - **Variables and Secrets** :
+
+     | Nom | Type | Valeur |
+     |---|---|---|
+     | `DISCORD_TOKEN` | Secret | le jeton du bot |
+     | `INSTALL_SECRET` | Secret | une phrase au choix, à ne pas partager |
+     | `FIREBASE_PROJECT` | Texte | `lost-in-frames-test` |
+     | `SITE` | Texte | `https://lostbutfree.github.io/lostbutfree-claude/` |
+     | `API` | Texte | l'adresse de l'Apps Script (celle de `commun.js`) |
+     | `NOM` | Texte | `Lost & Found` |
+     | `FIREBASE_KEY` | Texte | la clé web publique du projet de test (dans `compte/sync_firebase.js`, ce n'est pas un secret) |
+   - **Trigger Events → Cron** : `*/15 * * * *` (annonces toutes les 15 minutes).
+
+### 4. Préparer le serveur
+Ouvre `https://lbf-salon-test.lostbutfree.workers.dev/installer?cle=TA-PHRASE`.
+Le relais crée `#bienvenue`, `#annonces`, `#lost-and-found`, `#entraide` et `#moderation`, passe le serveur en mode Communauté, poste le message de bienvenue, enregistre les commandes de modération et branche tout.
+La page affiche ce qu'il a fait. On peut la relancer sans risque.
+
+### 5. Facultatif
+Depuis ton serveur Geek : ouvre `#annonces` sur le serveur Lost but Free → **Suivre** → choisis le salon du serveur Geek.
+
+## Administration par Claude
+Le relais accepte `POST /admin` avec l'en-tête `X-Cle` égal au secret `ADMIN_SECRET` (facultatif : sans ce secret, `/admin` reste fermé).
+Il sert à faire l'inventaire du serveur et à le réorganiser via le bot : salons, catégories, rôles, droits, messages.
+Il ne peut pas supprimer le serveur, bannir, expulser ni purger des membres. Pour fermer cet accès, il suffit d'effacer `ADMIN_SECRET`.
+
+## Modérer depuis Discord
+- Supprimer un message dans Discord le retire aussi du site (10 secondes plus tard).
+- Clic droit sur un message venu du site → **Applications → Bloquer sur le site** (ou **Débloquer sur le site**).
+- `/site pause` : le site passe en lecture seule. `/site reprise` : on y écrit de nouveau. `/site etat` : où on en est.
+- Ces commandes ne sont visibles que de ceux qui peuvent gérer les messages (toi et tes modérateurs).
+
+## Garde-fous
+- Écrire depuis le site : compte Lost but Free avec adresse vérifiée, pseudo choisi dans Mon espace (2 à 30 caractères, unique, les pseudos du type « Tito », « Niamh », « admin » sont refusés), texte seul, 500 caractères, pas de lien, 20 secondes entre deux messages, aucune mention `@everyone`.
+- Chaque message venu du site porte « · site » dans Discord et un badge « site » sur le hub.
+- Les annonces ne reprennent que le titre d'une page du journal, le pseudo, la ville et le mot d'un livre d'or déjà publié, ou l'espèce, la taille et le pseudo d'une prise partagée (jamais son lac, sa position ni sa photo). Jamais une étape, un tracé ou une position.
+- Supprimer son compte Lost but Free efface aussi ses messages du salon.
+- Limites gratuites de Cloudflare : 100 000 requêtes par jour, et 1 000 écritures KV par jour, soit environ 400 messages écrits depuis le site par jour.
+
+## Essai sans Discord
+`node salon/relais/test/relais.test.mjs` (faux Discord, faux Firebase).

@@ -1165,7 +1165,7 @@
             <span class="hub-eco-ico"><img src="images/lost-in-frames-240.webp" alt="" width="120" height="120" loading="lazy"></span>
             <span class="hub-card-number">LE SOIR · L'APPLI</span>
             <span class="hub-eco-titre">Lost <i>in</i> Frames</span>
-            <span class="hub-eco-desc">Les films et séries des soirées sous la tente : ce que j'ai vu, l'épisode suivant, même hors ligne.</span>
+            <span class="hub-eco-desc">Ton carnet de films et séries pour les soirées sous la tente : ce que tu as vu, l'épisode suivant, même hors ligne.</span>
             <span class="hub-card-suite">Ouvrir l'appli <span>→</span></span>
           </a>
           <a class="hub-eco-case panneau apparait" style="--retard:.16s" href="#salon">
@@ -1449,11 +1449,11 @@
         const etapes = Array.isArray(d.etapes) ? d.etapes : [];
         const prochaine = etapes.find(e => e && !e.fait);
         const ligne = document.getElementById('hub-prochaine');
-        if (prochaine && prochaine.depart && prochaine.arrivee) {
-          document.getElementById('hub-prochaine-trajet').textContent =
-            prochaine.depart + ' → ' + prochaine.arrivee;
-          ligne.hidden = false;
-        }
+        const trajet = !prochaine ? ''
+          : prochaine.depart && prochaine.arrivee ? prochaine.depart + ' → ' + prochaine.arrivee
+          : 'destination tenue secrète'; // avant le départ (B88.cacherAvantDepart)
+        document.getElementById('hub-prochaine-trajet').textContent = trajet;
+        ligne.hidden = !trajet;
       }
 
       B88.chargerAvecCache({

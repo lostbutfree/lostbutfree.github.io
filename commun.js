@@ -441,8 +441,12 @@ var LUNE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
   function partager(btn) {
     var url = location.href;
     function copie(ok) {
-      btn.textContent = ok ? 'Lien copié ✓' : 'Copie impossible';
-      setTimeout(function () { btn.textContent = 'Partager'; }, 2000);
+      var icone = btn.querySelector('svg') || btn._icone;   // bouton du hub : une flèche, sans texte
+      if (icone) { btn._icone = icone; btn.title = ok ? 'Lien copié' : 'Copie impossible'; }
+      btn.textContent = icone ? (ok ? '✓' : '✕') : ok ? 'Lien copié ✓' : 'Copie impossible';
+      setTimeout(function () {
+        if (icone) { btn.replaceChildren(icone); btn.title = 'Partager'; } else btn.textContent = 'Partager';
+      }, 2000);
     }
     if (navigator.share) {
       navigator.share({ title: 'Bivouac88', url: url }).catch(function () {});
@@ -673,6 +677,10 @@ f.appendChild(document.createTextNode(' · '));
 f.appendChild(marque);
 f.appendChild(document.createTextNode(' · '));
 f.appendChild(don);
+var suivre = el('a', null, 'Être prévenu');
+suivre.href = dossier + 'suivre/';
+f.appendChild(document.createTextNode(' · '));
+f.appendChild(suivre);
 var vp = el('a', null, 'Vie privée');
 vp.href = dossier + 'vie-privee/';
 f.appendChild(document.createTextNode(' · '));

@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16x16.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Lost but Free" href="https://lbf-salon-test.lostbutfree.workers.dev/flux.xml">
 <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#e58e26">
   <meta name="description" content="Toutes les étapes du Tour d'Europe à vélo de Bivouac88 : trajets, distances, dénivelés et avancement.">
@@ -31,6 +32,8 @@
   <meta name="twitter:image" content="https://lostbutfree.github.io/images/og-bivouac88.png">
   <script src="../commun.js"></script>
   <!-- Polices en un seul appel, chargé tôt (avant : @import en chaîne dans style.css puis ambiance.css) -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../polices/fraunces-latin-0e9bf5.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../polices/cinzel-latin-63551c.woff2">
   <link rel="stylesheet" href="../style.css">
 <link rel="preload" as="image" href="../images/logo-entete.webp" fetchpriority="high">
 <style>
@@ -366,6 +369,7 @@
 .bouton-plus button:hover { background: var(--carte-hover); border-color: var(--accent-trait); transform: translateY(-2px); }
 </style>
 <link rel="stylesheet" href="../ambiance.css">
+<link rel="stylesheet" href="../boutons.css">
 </head>
 <body data-page="etapes" class="ambiance charte-jour">
   <main>

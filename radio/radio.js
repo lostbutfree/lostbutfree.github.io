@@ -524,10 +524,17 @@
   function hasard() {
     var l = villes.filter(function (v) { return nombre(v); }); if (!l.length) return;
     var v = l[Math.floor(Math.random() * l.length)];
-    ouvrirVille(v);
-    stationsDe(v.cc, v.cle, v.nom + ', ' + nomPays(v.cc)).then(function (s) { if (s.length) Lecteur.jouer(s[Math.floor(Math.random() * s.length)], s); }).catch(function () {});
+    // Pas de liste : elle cacherait le bouton, et on veut pouvoir retirer au sort aussitôt.
+    // Les autres radios de la ville sont dans la fiche (appui sur le nom, puis « Voir sur le globe »).
+    fermer(); aller(v.lo, v.la, Math.max(zoom, 6));
+    stationsDe(v.cc, v.cle, v.nom + ', ' + nomPays(v.cc)).then(function (s) { choisie = v; redessiner(); if (s.length) Lecteur.jouer(s[Math.floor(Math.random() * s.length)], s); }).catch(function () {});
   }
   $('hasard').onclick = function () { essaisHasard = 3; hasard(); };
+  // « Suivante » dans la notification, avec une seule radio dans la liste : mes radios, sinon au hasard
+  Lecteur.secours = function () {
+    var s = Lecteur.station, l = mes.filter(function (x) { return x.u !== s.u; });
+    if (l.length) Lecteur.jouer(l[0], mes); else $('hasard').onclick();
+  };
 
   /* ---------- Mes radios (gardées sur cet appareil) ---------- */
   function lire(cle, defaut) { try { return JSON.parse(localStorage.getItem(TEST + cle)) || defaut; } catch (e) { return defaut; } }
@@ -576,7 +583,7 @@
   function etoile() { var s = Lecteur.station; $('l-etoile').setAttribute('aria-pressed', String(!!s && garde(s))); }
 
   /* ---------- Barre du lecteur ---------- */
-  var MOTS = { connexion: 'Connexion…', reprise: 'Coupure, je réessaie…', echec: 'Cette radio ne répond pas. Essaie une autre.' };
+  var MOTS = { connexion: 'Connexion…', reprise: 'Coupure, je réessaie…', echec: 'Cette radio ne répond pas. Essaie une autre.', coupee: 'Son coupé par le téléphone. Appuie sur ▶' };
   Lecteur.suivre(function (etat, s) {
     $('lecteur').hidden = false; document.body.classList.add('avec-lecteur');
     $('lecteur').classList.toggle('joue', Lecteur.actif);
